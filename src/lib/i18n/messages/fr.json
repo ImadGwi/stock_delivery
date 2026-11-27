@@ -43,5 +43,19 @@
     "roleAdmin": "Administrateur",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
+  },
+  "roles": {
+    "admin": {
+      "roleTitle": "Administrateur",
+      "dashboardTitle": "Dashboard Admin"
+    },
+    "stocker": {
+      "roleTitle": "Gestionnaire de stock",
+      "dashboardTitle": "Dashboard Stocker"
+    },
+    "customer": {
+      "roleTitle": "Client",
+      "dashboardTitle": "Dashboard Customer"
+    }
   }
 }

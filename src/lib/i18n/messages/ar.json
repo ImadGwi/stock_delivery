@@ -43,5 +43,19 @@
     "roleAdmin": "المشرف",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة"
+  },
+  "roles": {
+    "admin": {
+      "roleTitle": "المشرف",
+      "dashboardTitle": "لوحة تحكم المشرف"
+    },
+    "stocker": {
+      "roleTitle": "أمين المخزون",
+      "dashboardTitle": "لوحة تحكم المخزون"
+    },
+    "customer": {
+      "roleTitle": "العميل",
+      "dashboardTitle": "لوحة تحكم العميل"
+    }
   }
 }
