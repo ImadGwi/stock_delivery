@@ -1,0 +1,47 @@
+{
+  "common": {
+    "appName": "توصيل المخزون",
+    "language": "اللغة"
+  },
+  "landing": {
+    "title": "مرحباً بكم في Stock Delivery",
+    "cta": "تسجيل الدخول"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "subtitle": "ادخل إلى مساحتك حسب دورك.",
+    "usernameLabel": "اسم المستخدم",
+    "usernamePlaceholder": "أدخل اسم المستخدم",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "أدخل كلمة المرور",
+    "submit": "تسجيل الدخول",
+    "loading": "جاري التحقق...",
+    "invalidCredentials": "بيانات الدخول غير صحيحة.",
+    "unknownRole": "دور المستخدم غير معروف.",
+    "backHome": "العودة إلى الرئيسية"
+  },
+  "confirm": {
+    "defaultTitle": "تأكيد الإجراء",
+    "defaultDescription": "هل أنت متأكد أنك تريد تنفيذ هذا الإجراء؟",
+    "confirmLabel": "تأكيد",
+    "cancelLabel": "إلغاء",
+    "loading": "جاري التنفيذ…",
+    "errorFallback": "حدث خطأ غير متوقع."
+  },
+  "pagination": {
+    "go": "انتقال"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "orders": "الطلبات",
+    "products": "المنتجات",
+    "deliveries": "التوصيلات",
+    "customers": "العملاء",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج",
+    "connected": "متصل",
+    "roleAdmin": "المشرف",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "common": {
+    "appName": "Stock Delivery",
+    "language": "Langue"
+  },
+  "landing": {
+    "title": "Bienvenue sur Stock Delivery",
+    "cta": "Se connecter"
+  },
+  "login": {
+    "title": "Connexion",
+    "subtitle": "Accédez à votre espace selon votre rôle.",
+    "usernameLabel": "Nom d'utilisateur",
+    "usernamePlaceholder": "Votre identifiant",
+    "passwordLabel": "Mot de passe",
+    "passwordPlaceholder": "Votre mot de passe",
+    "submit": "Se connecter",
+    "loading": "Connexion...",
+    "invalidCredentials": "Identifiants incorrects.",
+    "unknownRole": "Rôle non reconnu.",
+    "backHome": "Retour à l'accueil"
+  },
+  "confirm": {
+    "defaultTitle": "Confirmer l'action",
+    "defaultDescription": "Êtes-vous sûr de vouloir effectuer cette action ?",
+    "confirmLabel": "Confirmer",
+    "cancelLabel": "Annuler",
+    "loading": "En cours…",
+    "errorFallback": "Une erreur est survenue."
+  },
+  "pagination": {
+    "go": "Aller"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "orders": "Commandes",
+    "products": "Produits",
+    "deliveries": "Livraisons",
+    "customers": "Clients",
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "connected": "Connecté",
+    "roleAdmin": "Administrateur",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  }
+}
