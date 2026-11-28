@@ -44,6 +44,24 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
   },
+  "products": {
+    "title": "Produits",
+    "add": "Ajouter un produit",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer le produit",
+    "deleteDescription": "Êtes-vous sûr de vouloir supprimer ce produit ? Cette action est irréversible.",
+    "empty": "Aucun produit disponible.",
+    "loading": "Chargement des produits…",
+    "price": "Prix",
+    "stock": "Stock",
+    "category": "Catégorie",
+    "sku": "Référence",
+    "unknownProduct": "Produit",
+    "detailPlaceholder": "Les détails du produit {id} seront affichés sur cette page.",
+    "addPlaceholder": "Cette page permettra d'ajouter un nouveau produit.",
+    "editPlaceholder": "Cette page permettra de modifier le produit {id}."
+  },
   "roles": {
     "admin": {
       "roleTitle": "Administrateur",
