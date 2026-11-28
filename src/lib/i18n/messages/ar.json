@@ -44,6 +44,24 @@
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة"
   },
+  "products": {
+    "title": "المنتجات",
+    "add": "إضافة منتج",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleteTitle": "حذف المنتج",
+    "deleteDescription": "هل أنت متأكد أنك تريد حذف هذا المنتج؟ لا يمكن التراجع عن هذا الإجراء.",
+    "empty": "لا توجد منتجات متاحة.",
+    "loading": "جاري تحميل المنتجات…",
+    "price": "السعر",
+    "stock": "المخزون",
+    "category": "الفئة",
+    "sku": "المرجع",
+    "unknownProduct": "منتج",
+    "detailPlaceholder": "سيتم عرض تفاصيل المنتج {id} في هذه الصفحة.",
+    "addPlaceholder": "ستسمح هذه الصفحة بإضافة منتج جديد.",
+    "editPlaceholder": "ستسمح هذه الصفحة بتعديل المنتج {id}."
+  },
   "roles": {
     "admin": {
       "roleTitle": "المشرف",
