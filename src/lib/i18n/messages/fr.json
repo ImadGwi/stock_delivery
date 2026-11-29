@@ -82,7 +82,42 @@
     "unknownCustomer": "Client",
     "detailPlaceholder": "Les détails du client {id} seront affichés sur cette page.",
     "addPlaceholder": "Cette page permettra d'ajouter un nouveau client.",
-    "editPlaceholder": "Cette page permettra de modifier le client {id}."
+    "editPlaceholder": "Cette page permettra de modifier le client {id}.",
+    "form": {
+      "addTitle": "Ajouter un client",
+      "editTitle": "Modifier le client",
+      "back": "Retour aux clients",
+      "loadingCustomer": "Chargement du client…",
+      "loadError": "Impossible de charger les informations du client.",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Nom du client",
+      "phoneLabel": "Téléphone (optionnel)",
+      "phonePlaceholder": "0550123456",
+      "locationLabel": "Localisation (optionnel)",
+      "locationPlaceholder": "Ville ou adresse",
+      "usernameLabel": "Nom d'utilisateur",
+      "usernamePlaceholder": "Identifiant de connexion",
+      "passwordLabel": "Mot de passe",
+      "passwordEditLabel": "Nouveau mot de passe (optionnel)",
+      "passwordPlaceholder": "Mot de passe",
+      "passwordEditPlaceholder": "Laisser vide pour ne pas modifier",
+      "creditLimitLabel": "Plafond de crédit",
+      "creditLimitPlaceholder": "200000",
+      "saveCreate": "Créer le client",
+      "saveEdit": "Enregistrer les modifications",
+      "createConfirmTitle": "Créer le client",
+      "createConfirmDescription": "Voulez-vous enregistrer ce nouveau client ?",
+      "editConfirmTitle": "Modifier le client",
+      "editConfirmDescription": "Voulez-vous enregistrer les modifications apportées à ce client ?"
+    },
+    "errors": {
+      "nameRequired": "Le nom du client est requis.",
+      "invalidPhone": "Le numéro doit commencer par 05, 06 ou 07 suivi de 8 chiffres.",
+      "usernameRequired": "Le nom d'utilisateur est requis.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "invalidCreditLimit": "Le plafond de crédit doit être un nombre positif.",
+      "validationFailed": "Veuillez corriger les erreurs du formulaire avant de confirmer."
+    }
   },
   "roles": {
     "admin": {

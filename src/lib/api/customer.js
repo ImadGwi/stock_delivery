@@ -1,7 +1,7 @@
 import request from "@/lib/api/api";
-import { DEFAULT_CUSTOMER_CREDIT_LIMIT } from "@/lib/helper";
 
 const CUSTOMERS_ENDPOINT = "/api/customers";
+export const DEFAULT_CUSTOMER_CREDIT_LIMIT = 200000;
 
 /**
  * Mock customer list (10 items) for local development/testing.

@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 import { useRouter } from "@/lib/i18n/navigation";
-import { DEFAULT_CUSTOMER_CREDIT_LIMIT, truncate } from "@/lib/helper";
+import { truncate } from "@/lib/helper";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
-import { deleteCustomer } from "@/lib/api/customer";
+import { DEFAULT_CUSTOMER_CREDIT_LIMIT, deleteCustomer } from "@/lib/api/customer";
 
 export default function CustomerCard({ customer, basePath, isAdmin = false, onDeleted }) {
   const t = useTranslations("customers");

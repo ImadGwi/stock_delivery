@@ -82,7 +82,42 @@
     "unknownCustomer": "عميل",
     "detailPlaceholder": "سيتم عرض تفاصيل العميل {id} في هذه الصفحة.",
     "addPlaceholder": "ستسمح هذه الصفحة بإضافة عميل جديد.",
-    "editPlaceholder": "ستسمح هذه الصفحة بتعديل العميل {id}."
+    "editPlaceholder": "ستسمح هذه الصفحة بتعديل العميل {id}.",
+    "form": {
+      "addTitle": "إضافة عميل",
+      "editTitle": "تعديل العميل",
+      "back": "العودة إلى العملاء",
+      "loadingCustomer": "جاري تحميل بيانات العميل…",
+      "loadError": "تعذر تحميل بيانات العميل.",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "اسم العميل",
+      "phoneLabel": "الهاتف (اختياري)",
+      "phonePlaceholder": "0550123456",
+      "locationLabel": "الموقع (اختياري)",
+      "locationPlaceholder": "المدينة أو العنوان",
+      "usernameLabel": "اسم المستخدم",
+      "usernamePlaceholder": "معرف تسجيل الدخول",
+      "passwordLabel": "كلمة المرور",
+      "passwordEditLabel": "كلمة مرور جديدة (اختياري)",
+      "passwordPlaceholder": "كلمة المرور",
+      "passwordEditPlaceholder": "اتركه فارغاً للإبقاء على كلمة المرور الحالية",
+      "creditLimitLabel": "حد الائتمان",
+      "creditLimitPlaceholder": "200000",
+      "saveCreate": "إنشاء العميل",
+      "saveEdit": "حفظ التعديلات",
+      "createConfirmTitle": "إنشاء العميل",
+      "createConfirmDescription": "هل تريد حفظ هذا العميل الجديد؟",
+      "editConfirmTitle": "تعديل العميل",
+      "editConfirmDescription": "هل تريد حفظ التعديلات على هذا العميل؟"
+    },
+    "errors": {
+      "nameRequired": "اسم العميل مطلوب.",
+      "invalidPhone": "يجب أن يبدأ رقم الهاتف بـ 05 أو 06 أو 07 متبوعاً بـ 8 أرقام.",
+      "usernameRequired": "اسم المستخدم مطلوب.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "invalidCreditLimit": "يجب أن يكون حد الائتمان رقماً موجباً.",
+      "validationFailed": "يرجى تصحيح أخطاء النموذج قبل التأكيد."
+    }
   },
   "roles": {
     "admin": {

@@ -1,7 +1,13 @@
-import CustomerFormPlaceholder from "@/components/custom/feature/customer/CustomerFormPlaceholder";
+import CustomerForm from "@/components/custom/feature/customer/CustomerForm";
 
 export default async function AdminCustomerFormPage({ searchParams }) {
   const { customerId } = await searchParams;
 
-  return <CustomerFormPlaceholder customerId={customerId} />;
+  return (
+    <CustomerForm
+      customerId={customerId}
+      basePath="/admin/customers"
+      isAdmin={true}
+    />
+  );
 }
