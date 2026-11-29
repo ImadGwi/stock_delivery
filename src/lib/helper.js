@@ -75,3 +75,59 @@ export function truncate(str, maxLength = 40) {
 export function getStatusBadgeClasses(statusValue) {
   return getOrderStatus(statusValue).badgeClass;
 }
+
+export const PHONE_REGEX = /^0(5|6|7)\d{8}$/;
+export const DEFAULT_CUSTOMER_CREDIT_LIMIT = 200000;
+
+/**
+ * Validates an Algerian mobile phone number (05/06/07 + 8 digits).
+ * Empty values are allowed when `optional` is true.
+ */
+export function isValidPhone(phone, { optional = true } = {}) {
+  if (phone === undefined || phone === null || String(phone).trim() === "") {
+    return optional;
+  }
+  return PHONE_REGEX.test(String(phone).trim());
+}
+
+/**
+ * Validates customer creation/update fields.
+ * Server-controlled fields (customerId, totalAmount, currentAmount, orderCount, createdAt, updatedAt)
+ * and password hashing are handled on the backend.
+ */
+export function validateCustomerInput(input = {}, { isEdit = false } = {}) {
+  const errors = {};
+
+  if (!input.name || String(input.name).trim() === "") {
+    errors.name = "nameRequired";
+  }
+
+  if (!isValidPhone(input.phone, { optional: true })) {
+    errors.phone = "invalidPhone";
+  }
+
+  if (!isEdit) {
+    if (!input.username || String(input.username).trim() === "") {
+      errors.username = "usernameRequired";
+    }
+    if (!input.password || String(input.password) === "") {
+      errors.password = "passwordRequired";
+    }
+  }
+
+  if (
+    input.creditLimit !== undefined &&
+    input.creditLimit !== null &&
+    input.creditLimit !== ""
+  ) {
+    const limit = Number(input.creditLimit);
+    if (!Number.isFinite(limit) || limit < 0) {
+      errors.creditLimit = "invalidCreditLimit";
+    }
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
