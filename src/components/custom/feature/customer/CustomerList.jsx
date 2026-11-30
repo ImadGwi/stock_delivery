@@ -6,10 +6,11 @@ import { Plus } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
 import LinkedPagination from "@/components/custom/shared/LinkedPagination";
 import CustomerCard from "@/components/custom/feature/customer/CustomerCard";
+import { MOCK_CUSTOMERS } from "@/lib/api/customer";
 
 export default function CustomerList({ basePath, storageKey, isAdmin = false }) {
   const t = useTranslations("customers");
-  const [customers, setCustomers] = useState([]);
+  const [customers, setCustomers] = useState(MOCK_CUSTOMERS);
   const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(0);
 
@@ -48,13 +49,13 @@ export default function CustomerList({ basePath, storageKey, isAdmin = false }) 
         </div>
       )}
 
-      <LinkedPagination
+      {/* <LinkedPagination
         endPoint="/api/customers"
         setList={setCustomers}
         storageKey={storageKey}
         setLoading={setLoading}
         refresh={refresh}
-      />
+      /> */}
     </main>
   );
 }

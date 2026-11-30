@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 import { useRouter } from "@/lib/i18n/navigation";
-import { truncate } from "@/lib/helper";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import { deleteProduct } from "@/lib/api/product";
 
@@ -12,13 +11,12 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
   const router = useRouter();
 
   const productId = product?.id ?? product?._id ?? product?.productId;
-  const name = product?.name ?? product?.title ?? t("unknownProduct");
-  const description = product?.description;
-  const price = product?.price ?? product?.unitPrice;
-  const stock = product?.quantity ?? product?.stock ?? product?.stockQuantity;
-  const categoryValue = product?.category?.name ?? product?.category;
-  const category = typeof categoryValue === "string" ? categoryValue : null;
-  const sku = product?.sku ?? product?.reference;
+  const name =
+    product?.productName ?? product?.name ?? product?.title ?? t("unknownProduct");
+  const sellPrice = product?.sellPrice ?? product?.price ?? product?.unitPrice;
+  const buyPrice = product?.buyPrice;
+  const quantity = product?.quantity ?? product?.stock ?? product?.stockQuantity;
+  const selledQuantity = product?.selledQuantity;
 
   const openProduct = () => {
     if (!productId) return;
@@ -57,10 +55,8 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-base font-bold text-foreground">{name}</h2>
-          {description && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              {truncate(description, 80)}
-            </p>
+          {productId && (
+            <p className="mt-0.5 font-mono text-xs text-muted-foreground">{productId}</p>
           )}
         </div>
 
@@ -89,28 +85,32 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        {price !== undefined && price !== null && (
+        {sellPrice !== undefined && sellPrice !== null && (
           <div>
-            <dt className="text-xs text-muted-foreground">{t("price")}</dt>
-            <dd className="font-semibold text-foreground">{price}</dd>
+            <dt className="text-xs text-muted-foreground">{t("sellPrice")}</dt>
+            <dd className="font-semibold text-foreground">
+              {Number(sellPrice).toLocaleString()} DZD
+            </dd>
           </div>
         )}
-        {stock !== undefined && stock !== null && (
+        {buyPrice !== undefined && buyPrice !== null && (
           <div>
-            <dt className="text-xs text-muted-foreground">{t("stock")}</dt>
-            <dd className="font-semibold text-foreground">{stock}</dd>
+            <dt className="text-xs text-muted-foreground">{t("buyPrice")}</dt>
+            <dd className="font-semibold text-foreground">
+              {Number(buyPrice).toLocaleString()} DZD
+            </dd>
           </div>
         )}
-        {category && (
+        {quantity !== undefined && quantity !== null && (
           <div>
-            <dt className="text-xs text-muted-foreground">{t("category")}</dt>
-            <dd className="font-semibold text-foreground">{category}</dd>
+            <dt className="text-xs text-muted-foreground">{t("quantity")}</dt>
+            <dd className="font-semibold text-foreground">{quantity}</dd>
           </div>
         )}
-        {sku && (
+        {selledQuantity !== undefined && selledQuantity !== null && (
           <div>
-            <dt className="text-xs text-muted-foreground">{t("sku")}</dt>
-            <dd className="font-semibold text-foreground">{sku}</dd>
+            <dt className="text-xs text-muted-foreground">{t("selledQuantity")}</dt>
+            <dd className="font-semibold text-foreground">{selledQuantity}</dd>
           </div>
         )}
       </dl>

@@ -3,6 +3,7 @@
 > **Mandatory:** Every agent working in this repository MUST read and follow everything inside `/agent` before writing any code:
 > - [style.md](./style.md) — Semantic color tokens, typography, and RTL rules.
 > - [sharedCompo.md](./sharedCompo.md) — Required shared UI components and their props.
+> - [schema_api.md](./schema_api.md) — Expected request and response payloads for API endpoints.
 
 ## 1. Reuse Shared Components
 - Always use components from `src/components/custom/shared/` (`ConfirmButton`, `LanguageSwitcher`, `LinkedPagination`, `ResponsiveNavBar` ...) instead of creating duplicate modals, pagination, navbars, or locale switchers.

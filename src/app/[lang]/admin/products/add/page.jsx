@@ -1,7 +1,16 @@
-import ProductFormPlaceholder from "@/components/custom/feature/product/ProductFormPlaceholder";
+import ProductForm from "@/components/custom/feature/product/ProductForm";
+import { Suspense } from "react";
 
 export default async function AdminProductFormPage({ searchParams }) {
   const { productId } = await searchParams;
 
-  return <ProductFormPlaceholder productId={productId} />;
+  return (
+    <Suspense fallback={null}>
+      <ProductForm
+        productId={productId}
+        basePath="/admin/products"
+        isAdmin={true}
+      />
+    </Suspense>
+  );
 }

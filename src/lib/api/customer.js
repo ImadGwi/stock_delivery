@@ -154,6 +154,7 @@ export async function getCustomers(params = {}) {
  * Fetches a single customer by id.
  */
 export async function getCustomer(customerId) {
+  return MOCK_CUSTOMERS.find((c) => c.customerId === customerId) || MOCK_CUSTOMERS[0];
   const { data } = await request.get(`${CUSTOMERS_ENDPOINT}/${customerId}`);
   return data;
 }

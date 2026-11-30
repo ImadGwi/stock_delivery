@@ -41,3 +41,57 @@ export const customerUpdateSchema = z.object({
 export function getCustomerSchema(isEdit = false) {
   return isEdit ? customerUpdateSchema : customerCreateSchema;
 }
+
+/* ──────────────── Product Schemas ──────────────── */
+
+const baseProductFields = {
+  productName: z.string().trim().min(1, "productNameRequired"),
+  sellPrice: z.preprocess(
+    (value) => (value === "" || value === null || value === undefined ? NaN : Number(value)),
+    z
+      .number({ invalid_type_error: "invalidSellPrice" })
+      .refine((val) => Number.isFinite(val) && val >= 0, {
+        message: "invalidSellPrice",
+      })
+  ),
+  buyPrice: z.preprocess(
+    (value) => (value === "" || value === null || value === undefined ? NaN : Number(value)),
+    z
+      .number({ invalid_type_error: "invalidBuyPrice" })
+      .refine((val) => Number.isFinite(val) && val >= 0, {
+        message: "invalidBuyPrice",
+      })
+  ),
+  quantity: z.preprocess(
+    (value) => (value === "" || value === null || value === undefined ? NaN : Number(value)),
+    z
+      .number({ invalid_type_error: "invalidQuantity" })
+      .refine((val) => Number.isInteger(val) && val >= 0, {
+        message: "invalidQuantity",
+      })
+  ),
+};
+
+export const productCreateSchema = z.object({
+  ...baseProductFields,
+});
+
+export const productUpdateSchema = z.object({
+  ...baseProductFields,
+  selledQuantity: z
+    .preprocess(
+      (value) =>
+        value === "" || value === null || value === undefined ? 0 : Number(value),
+      z.number({ invalid_type_error: "invalidSelledQuantity" }).refine(
+        (val) => Number.isInteger(val) && val >= 0,
+        {
+          message: "invalidSelledQuantity",
+        }
+      )
+    )
+    .optional(),
+});
+
+export function getProductSchema(isEdit = false) {
+  return isEdit ? productUpdateSchema : productCreateSchema;
+}

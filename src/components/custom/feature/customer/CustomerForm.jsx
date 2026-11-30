@@ -131,46 +131,47 @@ export default function CustomerForm({ customerId, basePath, isAdmin = false }) 
   };
 
   return (
-    <main data-is-admin={isAdmin} className="flex flex-1 flex-col gap-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link
-            href={basePath}
-            className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-          >
-            <ArrowLeft size={16} className="rtl:rotate-180" />
-            {t("form.back")}
-          </Link>
-          <h1 className="text-2xl font-bold text-foreground">
-            {isEdit ? t("form.editTitle") : t("form.addTitle")}
-          </h1>
+    <main data-is-admin={isAdmin} className="flex flex-1 flex-col items-center p-6 w-full">
+      <div className="w-full max-w-2xl flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href={basePath}
+              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+            >
+              <ArrowLeft size={16} className="rtl:rotate-180" />
+              {t("form.back")}
+            </Link>
+            <h1 className="text-2xl font-bold text-foreground">
+              {isEdit ? t("form.editTitle") : t("form.addTitle")}
+            </h1>
+          </div>
+
+          {isEdit && (
+            <ConfirmButton
+              type="button"
+              variant="danger"
+              title={t("deleteTitle")}
+              description={t("deleteDescription")}
+              confirmLabel={t("delete")}
+              disabled={loadingCustomer || isSubmitting}
+              onConfirm={handleConfirmedDelete}
+              className="rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-secondary-foreground hover:opacity-90"
+            >
+              <Trash2 size={16} />
+              {t("delete")}
+            </ConfirmButton>
+          )}
         </div>
 
-        {isEdit && (
-          <ConfirmButton
-            type="button"
-            variant="danger"
-            title={t("deleteTitle")}
-            description={t("deleteDescription")}
-            confirmLabel={t("delete")}
-            disabled={loadingCustomer || isSubmitting}
-            onConfirm={handleConfirmedDelete}
-            className="rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-secondary-foreground hover:opacity-90"
-          >
-            <Trash2 size={16} />
-            {t("delete")}
-          </ConfirmButton>
-        )}
-      </div>
-
-      {loadingCustomer ? (
-        <p className="text-sm text-muted-foreground">{t("form.loadingCustomer")}</p>
-      ) : loadError ? (
-        <div className="rounded-xl border border-danger/30 bg-danger-surface px-4 py-3 text-sm text-danger">
-          {loadError}
-        </div>
-      ) : (
-        <section className="max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        {loadingCustomer ? (
+          <p className="text-sm text-muted-foreground">{t("form.loadingCustomer")}</p>
+        ) : loadError ? (
+          <div className="rounded-xl border border-danger/30 bg-danger-surface px-4 py-3 text-sm text-danger">
+            {loadError}
+          </div>
+        ) : (
+          <section className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm">
           <form onSubmit={(event) => event.preventDefault()} className="space-y-4">
             <div>
               <label htmlFor="customer-name" className={LABEL_CLASS}>
@@ -305,6 +306,7 @@ export default function CustomerForm({ customerId, basePath, isAdmin = false }) 
           </form>
         </section>
       )}
+      </div>
     </main>
   );
 }
