@@ -34,6 +34,7 @@
   "nav": {
     "dashboard": "Tableau de bord",
     "orders": "Commandes",
+    "invoices": "Factures",
     "products": "Produits",
     "deliveries": "Livraisons",
     "customers": "Clients",
@@ -176,6 +177,75 @@
     "customer": {
       "roleTitle": "Client",
       "dashboardTitle": "Dashboard Customer"
+    }
+  },
+  "combobox": {
+    "selectCustomer": "Sélectionner un client…",
+    "searchCustomer": "Rechercher un client…",
+    "noCustomerFound": "Aucun client trouvé.",
+    "quickAddCustomer": "Ajouter un client",
+    "selectProduct": "Sélectionner un produit…",
+    "searchProduct": "Rechercher un produit…",
+    "noProductFound": "Aucun produit trouvé.",
+    "quickAddProduct": "Ajouter un produit",
+    "loading": "Chargement…",
+    "creating": "Création en cours…",
+    "customerCreated": "Client ajouté.",
+    "productCreated": "Produit ajouté.",
+    "createError": "Impossible d'ajouter l'élément."
+  },
+  "invoices": {
+    "title": "Factures",
+    "createTitle": "Nouvelle facture",
+    "editTitle": "Modifier la facture",
+    "cancelEdit": "Annuler la modification",
+    "saveCreate": "Créer la facture",
+    "saveEdit": "Enregistrer les modifications",
+    "createConfirmTitle": "Créer la facture",
+    "createConfirmDescription": "Voulez-vous enregistrer cette nouvelle facture ?",
+    "editConfirmTitle": "Modifier la facture",
+    "editConfirmDescription": "Voulez-vous enregistrer les modifications apportées à cette facture ?",
+    "customerLabel": "Client",
+    "productLabel": "Produit",
+    "quantityLabel": "Quantité",
+    "unitPriceLabel": "Prix de vente",
+    "lineTotal": "Sous-total",
+    "addProduct": "Ajouter",
+    "removeProduct": "Retirer",
+    "noItems": "Aucun produit ajouté à la facture.",
+    "empty": "Aucune facture disponible.",
+    "loading": "Chargement des factures…",
+    "loadingOne": "Chargement de la facture…",
+    "loadError": "Impossible de charger la facture.",
+    "totalPrice": "Prix total",
+    "createdAt": "Créée le",
+    "updateDeadline": "Modifiable jusqu'au",
+    "edit": "Modifier",
+    "viewPdf": "Voir PDF",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer la facture",
+    "deleteDescription": "Êtes-vous sûr de vouloir supprimer cette facture ? Cette action est irréversible.",
+    "deadlineExpired": "Délai dépassé",
+    "unknownCustomer": "Client",
+    "toast": {
+      "creating": "Création de la facture…",
+      "updating": "Modification de la facture…",
+      "deleting": "Suppression de la facture…",
+      "createSuccess": "Facture créée avec succès.",
+      "updateSuccess": "Facture mise à jour avec succès.",
+      "deleteSuccess": "Facture supprimée avec succès.",
+      "errorFallback": "Une erreur est survenue."
+    },
+    "errors": {
+      "customerRequired": "Veuillez sélectionner un client.",
+      "itemsRequired": "Ajoutez au moins un produit à la facture.",
+      "invalidQuantity": "La quantité doit être un entier supérieur à 0.",
+      "productRequired": "Veuillez sélectionner un produit."
+    },
+    "stats": {
+      "nbProducts": "Nb. produits",
+      "totalQuantity": "Quantité totale",
+      "totalPrice": "Prix total"
     }
   }
 }

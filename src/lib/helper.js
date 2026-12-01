@@ -77,3 +77,37 @@ export function getStatusBadgeClasses(statusValue) {
 }
 
 export const PHONE_REGEX = /^0(5|6|7)\d{8}$/;
+
+/**
+ * Opens any URL in a new browser tab safely.
+ */
+export function openInNewTab(url) {
+  if (!url || typeof window === "undefined") return;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+/**
+ * Returns true when a server deadline (ISO string or timestamp) has passed.
+ */
+export function isDeadlinePassed(deadline) {
+  if (!deadline) return true;
+  const date = toValidDate(deadline);
+  if (!date) return true;
+  return Date.now() > date.getTime();
+}
+
+/**
+ * Computes client-side invoice summary stats (not sent to backend).
+ */
+export function computeInvoiceStats(items = []) {
+  const nbProducts = items.length;
+  let totalQuantity = 0;
+  let totalPrice = 0;
+  for (const item of items) {
+    const qty = Number(item?.quantity) || 0;
+    const price = Number(item?.unitPrice ?? item?.sellPrice) || 0;
+    totalQuantity += qty;
+    totalPrice += qty * price;
+  }
+  return { nbProducts, totalQuantity, totalPrice };
+}

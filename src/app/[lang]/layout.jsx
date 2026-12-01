@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { supportedLocales, isRTL } from "@/lib/i18n/languages";
+import { Toaster } from "@/components/ui/sonner";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -49,6 +50,7 @@ export default async function LocaleLayout({ children, params }) {
       >
         <NextIntlClientProvider messages={messages} locale={lang}>
           {children}
+          <Toaster richColors position="top-center" />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -34,6 +34,7 @@
   "nav": {
     "dashboard": "لوحة التحكم",
     "orders": "الطلبات",
+    "invoices": "الفواتير",
     "products": "المنتجات",
     "deliveries": "التوصيلات",
     "customers": "العملاء",
@@ -176,6 +177,75 @@
     "customer": {
       "roleTitle": "العميل",
       "dashboardTitle": "لوحة تحكم العميل"
+    }
+  },
+  "combobox": {
+    "selectCustomer": "اختر عميلاً…",
+    "searchCustomer": "ابحث عن عميل…",
+    "noCustomerFound": "لم يتم العثور على أي عميل.",
+    "quickAddCustomer": "إضافة عميل",
+    "selectProduct": "اختر منتجاً…",
+    "searchProduct": "ابحث عن منتج…",
+    "noProductFound": "لم يتم العثور على أي منتج.",
+    "quickAddProduct": "إضافة منتج",
+    "loading": "جاري التحميل…",
+    "creating": "جاري الإضافة…",
+    "customerCreated": "تمت إضافة العميل.",
+    "productCreated": "تمت إضافة المنتج.",
+    "createError": "تعذر إضافة العنصر."
+  },
+  "invoices": {
+    "title": "الفواتير",
+    "createTitle": "فاتورة جديدة",
+    "editTitle": "تعديل الفاتورة",
+    "cancelEdit": "إلغاء التعديل",
+    "saveCreate": "إنشاء الفاتورة",
+    "saveEdit": "حفظ التعديلات",
+    "createConfirmTitle": "إنشاء الفاتورة",
+    "createConfirmDescription": "هل تريد حفظ هذه الفاتورة الجديدة؟",
+    "editConfirmTitle": "تعديل الفاتورة",
+    "editConfirmDescription": "هل تريد حفظ التعديلات على هذه الفاتورة؟",
+    "customerLabel": "العميل",
+    "productLabel": "المنتج",
+    "quantityLabel": "الكمية",
+    "unitPriceLabel": "سعر البيع",
+    "lineTotal": "المجموع الفرعي",
+    "addProduct": "إضافة",
+    "removeProduct": "إزالة",
+    "noItems": "لم تتم إضافة أي منتج إلى الفاتورة.",
+    "empty": "لا توجد فواتير متاحة.",
+    "loading": "جاري تحميل الفواتير…",
+    "loadingOne": "جاري تحميل الفاتورة…",
+    "loadError": "تعذر تحميل الفاتورة.",
+    "totalPrice": "السعر الإجمالي",
+    "createdAt": "تاريخ الإنشاء",
+    "updateDeadline": "قابل للتعديل حتى",
+    "edit": "تعديل",
+    "viewPdf": "عرض PDF",
+    "delete": "حذف",
+    "deleteTitle": "حذف الفاتورة",
+    "deleteDescription": "هل أنت متأكد أنك تريد حذف هذه الفاتورة؟ لا يمكن التراجع عن هذا الإجراء.",
+    "deadlineExpired": "انتهت المهلة",
+    "unknownCustomer": "عميل",
+    "toast": {
+      "creating": "جاري إنشاء الفاتورة…",
+      "updating": "جاري تحديث الفاتورة…",
+      "deleting": "جاري حذف الفاتورة…",
+      "createSuccess": "تم إنشاء الفاتورة بنجاح.",
+      "updateSuccess": "تم تحديث الفاتورة بنجاح.",
+      "deleteSuccess": "تم حذف الفاتورة بنجاح.",
+      "errorFallback": "حدث خطأ غير متوقع."
+    },
+    "errors": {
+      "customerRequired": "يرجى اختيار عميل.",
+      "itemsRequired": "أضف منتجاً واحداً على الأقل إلى الفاتورة.",
+      "invalidQuantity": "يجب أن تكون الكمية عدداً صحيحاً أكبر من 0.",
+      "productRequired": "يرجى اختيار منتج."
+    },
+    "stats": {
+      "nbProducts": "عدد المنتجات",
+      "totalQuantity": "الكمية الإجمالية",
+      "totalPrice": "السعر الإجمالي"
     }
   }
 }

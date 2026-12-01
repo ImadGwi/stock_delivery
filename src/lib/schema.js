@@ -95,3 +95,27 @@ export const productUpdateSchema = z.object({
 export function getProductSchema(isEdit = false) {
   return isEdit ? productUpdateSchema : productCreateSchema;
 }
+
+/* ──────────────── Invoice Schemas ──────────────── */
+
+export const invoiceItemSchema = z.object({
+  productId: z.union([z.string().min(1), z.number()]),
+  productName: z.string().optional(),
+  quantity: z.preprocess(
+    (value) => (value === "" || value === null || value === undefined ? NaN : Number(value)),
+    z
+      .number({ invalid_type_error: "invalidQuantity" })
+      .refine((val) => Number.isInteger(val) && val > 0, {
+        message: "invalidQuantity",
+      })
+  ),
+  unitPrice: z.preprocess(
+    (value) => (value === "" || value === null || value === undefined ? 0 : Number(value)),
+    z.number().min(0)
+  ),
+});
+
+export const invoiceSchema = z.object({
+  customerId: z.string().trim().min(1, "customerRequired"),
+  items: z.array(invoiceItemSchema).min(1, "itemsRequired"),
+});
