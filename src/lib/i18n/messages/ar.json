@@ -247,5 +247,34 @@
       "totalQuantity": "الكمية الإجمالية",
       "totalPrice": "السعر الإجمالي"
     }
+  },
+  "productHistory": {
+    "quantityTitle": "سجل الكميات",
+    "priceTitle": "سجل الأسعار",
+    "months": "{count} أشهر",
+    "loading": "جاري تحميل الرسم البياني…",
+    "empty": "لا توجد بيانات متاحة لهذه الفترة.",
+    "quantity": "الكمية",
+    "buyPrice": "سعر الشراء",
+    "sellPrice": "سعر البيع",
+    "min": "الأدنى",
+    "max": "الأقصى",
+    "latest": "الحالي"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "إدارة تفضيلاتك وأمان حسابك.",
+    "languageTitle": "لغة الواجهة",
+    "languageDescription": "اختر اللغة المعروضة في التطبيق.",
+    "passwordTitle": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "savePassword": "تحديث كلمة المرور",
+    "updatingPassword": "جاري تحديث كلمة المرور…",
+    "passwordUpdated": "تم تحديث كلمة المرور بنجاح.",
+    "passwordMismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+    "passwordRequired": "يرجى ملء جميع الحقول.",
+    "errorFallback": "تعذر تحديث كلمة المرور."
   }
 }

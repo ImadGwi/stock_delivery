@@ -63,7 +63,7 @@ export default function CustomerDetail({ customerId, basePath, isAdmin = false }
 
   return (
     <main data-is-admin={isAdmin} className="flex flex-1 flex-col items-center p-6 w-full">
-      <div className="w-full max-w-2xl flex flex-col gap-6">
+      <div className="w-full max-w-6xl flex flex-col gap-6">
         {/* Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

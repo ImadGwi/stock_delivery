@@ -96,6 +96,24 @@ export function isDeadlinePassed(deadline) {
   return Date.now() > date.getTime();
 }
 
+export const PRODUCT_FALLBACK_IMAGE = "/placeholder/product.png";
+
+/**
+ * Checks whether an image URL starts with http:// or https://.
+ */
+export function validateImageUrl(url) {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith("https://") || trimmed.startsWith("http://");
+}
+
+/**
+ * Returns the trimmed URL when valid, or the fallback image from /public.
+ */
+export function getProductImageUrl(url) {
+  return validateImageUrl(url) ? url.trim() : PRODUCT_FALLBACK_IMAGE;
+}
+
 /**
  * Computes client-side invoice summary stats (not sent to backend).
  */

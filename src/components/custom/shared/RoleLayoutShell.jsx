@@ -17,6 +17,7 @@ export default function RoleLayoutShell({ role, navItems, children }) {
       <ResponsiveNavBar
         navItems={resolvedNavItems}
         roleTitle={tRoles("roleTitle")}
+        settingsRoute={`/${role}/setting`}
       />
       <div className="flex min-h-screen flex-1 flex-col bg-background lg:ps-64">
         {children}

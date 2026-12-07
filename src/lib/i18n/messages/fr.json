@@ -247,5 +247,34 @@
       "totalQuantity": "Quantité totale",
       "totalPrice": "Prix total"
     }
+  },
+  "productHistory": {
+    "quantityTitle": "Historique des quantités",
+    "priceTitle": "Historique des prix",
+    "months": "{count} mois",
+    "loading": "Chargement du graphique…",
+    "empty": "Aucune donnée disponible pour cette période.",
+    "quantity": "Quantité",
+    "buyPrice": "Prix d'achat",
+    "sellPrice": "Prix de vente",
+    "min": "Min",
+    "max": "Max",
+    "latest": "Actuel"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Gérez vos préférences et la sécurité de votre compte.",
+    "languageTitle": "Langue de l'interface",
+    "languageDescription": "Choisissez la langue affichée dans l'application.",
+    "passwordTitle": "Changer le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "savePassword": "Mettre à jour le mot de passe",
+    "updatingPassword": "Mise à jour du mot de passe…",
+    "passwordUpdated": "Mot de passe mis à jour avec succès.",
+    "passwordMismatch": "Les nouveaux mots de passe ne correspondent pas.",
+    "passwordRequired": "Veuillez remplir tous les champs.",
+    "errorFallback": "Impossible de mettre à jour le mot de passe."
   }
 }

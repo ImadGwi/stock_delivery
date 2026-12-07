@@ -7,7 +7,6 @@ import { useRouter } from "@/lib/i18n/navigation";
 import InvoiceCreateForm from "@/components/custom/feature/invoice/InvoiceCreateForm";
 import InvoiceEditForm from "@/components/custom/feature/invoice/InvoiceEditForm";
 import InvoiceList from "@/components/custom/feature/invoice/InvoiceList";
-import { MOCK_INVOICES } from "@/lib/api/invoice";
 
 export default function InvoicePage({ basePath, storageKey, isAdmin = false }) {
   const t = useTranslations("invoices");
@@ -15,7 +14,7 @@ export default function InvoicePage({ basePath, storageKey, isAdmin = false }) {
   const router = useRouter();
   const invoiceId = searchParams.get("invoiceId");
 
-  const [invoices, setInvoices] = useState(MOCK_INVOICES);
+  const [invoices, setInvoices] = useState([]);
 
   const handleCreated = (newInvoice) => {
     setInvoices((prev) => [newInvoice, ...prev]);

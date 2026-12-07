@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/components/custom/shared/LanguageSwitcher";
 const ResponsiveNav = ({
   navItems: customNavItems,
   roleTitle,
+  settingsRoute ,
   mobileItemCount = 4,
 }) => {
   const pathname = usePathname();
@@ -84,9 +85,9 @@ const ResponsiveNav = ({
   };
 
   const renderSettingsLink = (onClick) => {
-    const isActive = pathname === "/reset-password";
+    const isActive = pathname === settingsRoute;
     return (
-      <Link href="/reset-password" onClick={onClick} className="block w-full">
+      <Link href={settingsRoute} onClick={onClick} className="block w-full">
         <div
           className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200 ${
             isActive

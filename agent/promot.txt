@@ -1,0 +1,17 @@
+add eye to see assword when craete a customer 
+defualt credit must be set when try to send req if not privice not fill the input with it
+
+
+create s stock page which  seen by admin stocker it add quantity to product user select many proddcythen with each he add the added quantity send to back [{productId , addedQuantity}] make it in new route called /stock 
+quantity are added only with ability to remove for first 36h (can be changed later )
+
+remove unusedroute 
+from admin adnstocker whene visit customer page they can see the cus invouces enpint /{id} instead of /me 
+
+
+use client level cache for endpint of fetch all product and whene fetch all customer 
+
+use in separet function  called getAll... no  getproducts  and call new function isteaad keeping old one implemented with cache time 10 min(gloval var ) with invalid function call when product or customer change 
+
+
+document new endpint in file called change_api.md 

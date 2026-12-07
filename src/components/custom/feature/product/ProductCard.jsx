@@ -5,18 +5,23 @@ import { Pencil } from "lucide-react";
 import { useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import { deleteProduct } from "@/lib/api/product";
+import { PRODUCT_FALLBACK_IMAGE, validateImageUrl } from "@/lib/helper";
 
 export default function ProductCard({ product, basePath, isAdmin = false, onDeleted }) {
   const t = useTranslations("products");
   const router = useRouter();
 
-  const productId = product?.id ?? product?._id ?? product?.productId;
+  const productId =  product?.productId;
   const name =
-    product?.productName ?? product?.name ?? product?.title ?? t("unknownProduct");
-  const sellPrice = product?.sellPrice ?? product?.price ?? product?.unitPrice;
+    product?.productName ;
+  const sellPrice = product?.sellPrice;
   const buyPrice = product?.buyPrice;
-  const quantity = product?.quantity ?? product?.stock ?? product?.stockQuantity;
+  const quantity = product?.quantity;
   const selledQuantity = product?.selledQuantity;
+  const rawImage = product?.image_url;
+  const imageSrc = validateImageUrl(rawImage)
+    ? rawImage.trim()
+    : PRODUCT_FALLBACK_IMAGE;
 
   const openProduct = () => {
     if (!productId) return;
@@ -50,8 +55,22 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
       data-is-admin={isAdmin}
       onClick={openProduct}
       onKeyDown={handleKeyDown}
-      className="flex cursor-pointer flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-primary hover:shadow-md"
+      className="flex cursor-pointer flex-row items-stretch overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all hover:border-primary hover:shadow-md"
     >
+      <div className="w-28 shrink-0 overflow-hidden border-e border-border bg-surface-muted sm:w-36">
+        <img
+          src={imageSrc}
+          alt={name}
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith(PRODUCT_FALLBACK_IMAGE)) {
+              e.currentTarget.src = PRODUCT_FALLBACK_IMAGE;
+            }
+          }}
+          className="h-full w-full object-cover"
+        />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col justify-between p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-base font-bold text-foreground">{name}</h2>
@@ -114,6 +133,7 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
           </div>
         )}
       </dl>
+      </div>
     </article>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import request from "@/lib/api/api";
 import { getRoleRedirectPath } from "@/lib/api/enums";
 import { Link, useRouter } from "@/lib/i18n/navigation";
@@ -23,19 +24,23 @@ export default function LoginForm() {
     e.preventDefault();
     setLoading(true);
     setError("");
+    const toastId = toast.loading(t("loading"));
 
     try {
       const { data } = await request.post("/api/auth/login", {
-        userName: username,
+        username,
         password,
       });
 
-      const role = data.user?.role?.toLowerCase();
+      const token = data?.access_token;
+      const role = data?.user?.role?.toLowerCase();
       const targetPath = getRoleRedirectPath(role);
 
-      if (!targetPath) {
+      if (!token || !targetPath) {
         Cookies.remove("token");
         Cookies.remove("role");
+        toast.dismiss(toastId);
+        toast.error(t("unknownRole"));
         setError(t("unknownRole"));
         return;
       }
@@ -46,11 +51,19 @@ export default function LoginForm() {
         secure: process.env.NODE_ENV === "production",
       };
 
-      Cookies.set("token", data.access_token, cookieOptions);
+      Cookies.set("token", token, cookieOptions);
       Cookies.set("role", role, cookieOptions);
+
+      toast.dismiss(toastId);
       router.push(targetPath);
     } catch (err) {
-      setError(err.response?.data?.message || t("invalidCredentials"));
+      toast.dismiss(toastId);
+      const message =
+        err.response?.data?.detail ||
+        err.response?.data?.message ||
+        t("invalidCredentials");
+      toast.error(message);
+      setError(message);
     } finally {
       setLoading(false);
     }

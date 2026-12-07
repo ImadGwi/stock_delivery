@@ -12,6 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { createProduct, getProducts } from "@/lib/api/product";
+import { PRODUCT_FALLBACK_IMAGE, getProductImageUrl } from "@/lib/helper";
 
 const MINI_INPUT_CLASS =
   "w-full rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs text-foreground outline-none focus:border-ring focus:bg-surface placeholder:text-muted-foreground";
@@ -238,6 +239,9 @@ export default function ProductCombobox({
                 filtered.map((product) => {
                   const id = product?.id ?? product?.productId;
                   const isSelected = String(id) === String(value ?? "");
+                  const thumbSrc = getProductImageUrl(
+                    product?.image ?? product?.imageUrl ?? product?.img
+                  );
                   return (
                     <CommandItem
                       key={id}
@@ -248,14 +252,26 @@ export default function ProductCombobox({
                       }}
                       className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-foreground">
-                          {product.productName ?? product.name}
-                        </p>
-                        <p className="truncate text-[11px] text-muted-foreground">
-                          {Number(product.sellPrice ?? 0).toLocaleString()} DZD ·{" "}
-                          {tProd("stock")}: {product.quantity ?? 0}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <img
+                          src={thumbSrc}
+                          alt={product.productName ?? product.name ?? ""}
+                          onError={(e) => {
+                            if (!e.currentTarget.src.endsWith(PRODUCT_FALLBACK_IMAGE)) {
+                              e.currentTarget.src = PRODUCT_FALLBACK_IMAGE;
+                            }
+                          }}
+                          className="h-8 w-8 shrink-0 rounded-md border border-border bg-surface-muted object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-foreground">
+                            {product.productName ?? product.name}
+                          </p>
+                          <p className="truncate text-[11px] text-muted-foreground">
+                            {Number(product.sellPrice ?? 0).toLocaleString()} DZD ·{" "}
+                            {tProd("stock")}: {product.quantity ?? 0}
+                          </p>
+                        </div>
                       </div>
                       {isSelected && (
                         <Check size={14} className="shrink-0 text-secondary" />

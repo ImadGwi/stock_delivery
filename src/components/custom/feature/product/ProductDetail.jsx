@@ -6,7 +6,13 @@ import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import { deleteProduct, getProduct } from "@/lib/api/product";
-import { formatDateTime } from "@/lib/helper";
+import {
+  PRODUCT_FALLBACK_IMAGE,
+  formatDateTime,
+  validateImageUrl,
+} from "@/lib/helper";
+import ProductQuantityHistory from "@/components/custom/feature/product/ProductQuantityHistory";
+import ProductPriceHistory from "@/components/custom/feature/product/ProductPriceHistory";
 
 export default function ProductDetail({ productId, basePath, isAdmin = false }) {
   const t = useTranslations("products");
@@ -57,10 +63,14 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
   const selledQuantity = product?.selledQuantity ?? 0;
   const createdAt = product?.createdAt;
   const updatedAt = product?.updatedAt;
+  const rawImage = product?.image ?? product?.imageUrl ?? product?.img;
+  const imageSrc = validateImageUrl(rawImage)
+    ? rawImage.trim()
+    : PRODUCT_FALLBACK_IMAGE;
 
   return (
     <main data-is-admin={isAdmin} className="flex flex-1 flex-col items-center p-6 w-full">
-      <div className="w-full max-w-2xl flex flex-col gap-6">
+      <div className="w-full max-w-6xl flex flex-col gap-6">
         {/* Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -108,9 +118,23 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
           </div>
         ) : (
           <section className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm">
-            <div className="border-b border-border pb-4">
-              <h2 className="text-xl font-bold text-foreground">{productName}</h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">{idValue}</p>
+            <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-muted">
+                <img
+                  src={imageSrc}
+                  alt={productName}
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith(PRODUCT_FALLBACK_IMAGE)) {
+                      e.currentTarget.src = PRODUCT_FALLBACK_IMAGE;
+                    }
+                  }}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold text-foreground">{productName}</h2>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">{idValue}</p>
+              </div>
             </div>
 
             <dl className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -177,6 +201,13 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
               )}
             </dl>
           </section>
+        )}
+
+        {!loading && !error && (
+          <>
+            <ProductQuantityHistory productId={idValue} />
+            {isAdmin && <ProductPriceHistory productId={idValue} />}
+          </>
         )}
       </div>
     </main>
