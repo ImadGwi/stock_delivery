@@ -1,12 +1,11 @@
 import RoleLayoutShell from "@/components/custom/shared/RoleLayoutShell";
-import { EUserRole } from "@/lib/api/enums";
+import { EUserRole } from "@/lib/enums";
 
 const ADMIN_NAV_ITEMS = [
   { labelKey: "dashboard", route: "/admin/dashboard", icon: "LayoutDashboard" },
-  { labelKey: "orders", route: "/admin/orders", icon: "ShoppingCart" },
   { labelKey: "invoices", route: "/admin/invoices", icon: "FileText" },
+  { labelKey: "stock", route: "/admin/stock", icon: "Boxes" },
   { labelKey: "products", route: "/admin/products", icon: "Package" },
-  { labelKey: "deliveries", route: "/admin/deliveries", icon: "Truck" },
   { labelKey: "customers", route: "/admin/customers", icon: "Users" },
 ];
 

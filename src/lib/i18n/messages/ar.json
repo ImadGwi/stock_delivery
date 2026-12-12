@@ -1,7 +1,9 @@
 {
   "common": {
     "appName": "توصيل المخزون",
-    "language": "اللغة"
+    "language": "اللغة",
+    "copied": "تم النسخ بنجاح",
+    "copy": "نسخ"
   },
   "landing": {
     "title": "مرحباً بكم في Stock Delivery",
@@ -35,6 +37,7 @@
     "dashboard": "لوحة التحكم",
     "orders": "الطلبات",
     "invoices": "الفواتير",
+    "stock": "المخزون",
     "products": "المنتجات",
     "deliveries": "التوصيلات",
     "customers": "العملاء",
@@ -196,6 +199,8 @@
   },
   "invoices": {
     "title": "الفواتير",
+    "filterByCustomer": "تصفية حسب العميل (الكل)",
+    "clearFilter": "مسح التصفية",
     "createTitle": "فاتورة جديدة",
     "editTitle": "تعديل الفاتورة",
     "cancelEdit": "إلغاء التعديل",
@@ -248,6 +253,36 @@
       "totalPrice": "السعر الإجمالي"
     }
   },
+  "stock": {
+    "title": "إدارة المخزون",
+    "addTitle": "إضافة كميات إلى المخزون",
+    "historyTitle": "سجل الإضافات",
+    "productLabel": "المنتج",
+    "addedQuantityLabel": "الكمية المضافة",
+    "removeRow": "إزالة",
+    "noItems": "اختر منتجاً واحداً أو أكثر لإضافة كمية.",
+    "submit": "إضافة إلى المخزون",
+    "confirmTitle": "تأكيد الإضافة للمخزون",
+    "confirmDescription": "هل تريد إضافة هذه الكميات إلى المخزون؟",
+    "loading": "جاري تحميل سجل المخزون…",
+    "empty": "لا توجد إضافات مخزون مسجلة.",
+    "createdAt": "تاريخ الإضافة",
+    "delete": "حذف",
+    "deleteTitle": "حذف إضافة المخزون",
+    "deleteDescription": "هل أنت متأكد أنك تريد إلغاء هذه الإضافة؟",
+    "deleteExpired": "انتهت مهلة 36 ساعة",
+    "toast": {
+      "saving": "جاري الإضافة للمخزون…",
+      "saveSuccess": "تمت إضافة الكميات إلى المخزون.",
+      "deleting": "جاري الحذف…",
+      "deleteSuccess": "تم حذف إضافة المخزون.",
+      "errorFallback": "حدث خطأ غير متوقع."
+    },
+    "errors": {
+      "itemsRequired": "يرجى اختيار منتج واحد على الأقل.",
+      "invalidQuantity": "يجب أن تكون الكمية المضافة عدداً صحيحاً أكبر من 0."
+    }
+  },
   "productHistory": {
     "quantityTitle": "سجل الكميات",
     "priceTitle": "سجل الأسعار",
@@ -276,5 +311,61 @@
     "passwordMismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
     "passwordRequired": "يرجى ملء جميع الحقول.",
     "errorFallback": "تعذر تحديث كلمة المرور."
+  },
+  "dashboard": {
+    "loading": "جاري التحميل…",
+    "error": "تعذر تحميل الإحصائيات.",
+    "empty": "لا توجد بيانات متاحة.",
+    "periods": {
+      "1d": "يوم",
+      "7d": "7 أيام",
+      "1m": "شهر",
+      "3m": "3 أشهر",
+      "6m": "6 أشهر",
+      "12m": "12 شهراً",
+      "all": "الكل"
+    },
+    "revenue": {
+      "title": "الملخص المالي",
+      "totalBuy": "إجمالي الشراء",
+      "totalSell": "إجمالي البيع",
+      "netRevenue": "صافي الربح"
+    },
+    "selledQuantity": {
+      "title": "الكمية المباعة (آخر 30 يوماً)",
+      "total": "إجمالي المبيعات",
+      "units": "وحدة"
+    },
+    "topProducts": {
+      "title": "أفضل 5 منتجات مبيعاً",
+      "units": "وحدة"
+    },
+    "topCustomers": {
+      "title": "أفضل 5 عملاء",
+      "byQuantity": "حسب الكمية",
+      "byPrice": "حسب المبلغ",
+      "units": "وحدة"
+    },
+    "lowStock": {
+      "title": "تنبيهات نقص المخزون",
+      "remaining": "متبقي"
+    },
+    "salesTrend": {
+      "title": "تطور المبيعات والأرباح",
+      "buy": "الشراء",
+      "sell": "البيع",
+      "revenue": "الربح"
+    }
+  },
+  "sort": {
+    "label": "ترتيب حسب",
+    "defaultId": "الافتراضي",
+    "name": "الاسم",
+    "productName": "اسم المنتج",
+    "createdAt": "تاريخ الإنشاء",
+    "updatedAt": "تاريخ التعديل",
+    "sellPrice": "سعر البيع",
+    "buyPrice": "سعر الشراء",
+    "quantity": "الكمية"
   }
 }

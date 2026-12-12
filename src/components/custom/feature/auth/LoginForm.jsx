@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import request from "@/lib/api/api";
-import { getRoleRedirectPath } from "@/lib/api/enums";
+import { getRoleRedirectPath } from "@/lib/enums";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import LanguageSwitcher from "@/components/custom/shared/LanguageSwitcher";
 

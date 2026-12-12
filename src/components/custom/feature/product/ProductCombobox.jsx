@@ -11,7 +11,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { createProduct, getProducts } from "@/lib/api/product";
+import { createProduct, getAllProducts } from "@/lib/api/product";
 import { PRODUCT_FALLBACK_IMAGE, getProductImageUrl } from "@/lib/helper";
 
 const MINI_INPUT_CLASS =
@@ -44,7 +44,7 @@ export default function ProductCombobox({
     async function loadAll() {
       setLoading(true);
       try {
-        const res = await getProducts({ per_page: -1 });
+        const res = await getAllProducts();
         if (!active) return;
         const list = Array.isArray(res)
           ? res
@@ -58,7 +58,7 @@ export default function ProductCombobox({
     return () => {
       active = false;
     };
-  }, []);
+  }, [open]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

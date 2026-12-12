@@ -1,0 +1,46 @@
+import { NextResponse } from 'next/server';
+import React from 'react';
+import fs from 'fs';
+import path from 'path';
+import { Document, Page, Text, View, StyleSheet, pdf, Image } from '@react-pdf/renderer';
+import request from '../../../../lib/api';
+
+const headerLogoPath = path.join(process.cwd(), 'public', 'pdf_header.jpg');
+let headerLogoSrc = null;
+
+try {
+    const logoBuffer = fs.readFileSync(headerLogoPath);
+    headerLogoSrc = `data:image/jpeg;base64,${logoBuffer.toString('base64')}`;
+} catch {
+    headerLogoSrc = null;
+}
+// Define styles
+const styles = StyleSheet.create({
+    page: {...}
+})
+
+
+export async function GET(req) {
+    try { api call}}
+
+
+    // Generate PDF
+        const pdfDoc = <DailyTailorPDF 
+            tailor={tailor} 
+            presences={presences} 
+            startDate={startDate}
+            endDate={endDate}
+        />;
+        const pdfStream = await pdf(pdfDoc).toBlob();
+        const buffer = await pdfStream.arrayBuffer();
+
+        return new NextResponse(Buffer.from(buffer), {
+            headers: {
+                'Content-Type': 'application/pdf',
+                'Content-Disposition': `inline; filename="tailleur-${tailorId}-presence.pdf"`,
+                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+                'Pragma': 'no-cache',
+                'Expires': '0',
+                'Surrogate-Control': 'no-store',
+            },
+        });

@@ -74,3 +74,19 @@ Renders a responsive navigation layout: fixed desktop sidebar, mobile top header
 | `navItems` | `Array<{ label: string, route: string, icon: string }>` | Translated default items | Navigation links with Lucide icon names. |
 | `roleTitle` | `string` | Translated default role | Display title shown in the user info card. |
 | `mobileItemCount` | `number` | `4` | Maximum number of nav items shown in the mobile bottom bar. |
+
+---
+
+## 5. `SortSelect`
+
+**Import:** `import SortSelect from "@/components/custom/shared/SortSelect";`
+
+Generic sort dropdown that appends `?sortby=<value>` to a list endpoint (omitting `sortby` when `null` so the backend defaults to sorting by `id`).
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `endPoint` | `string` | **Required** | Base API endpoint (may already contain other query params). |
+| `options` | `Array<{ label: string, value: string }>` | `[]` | Translated label/value pairs for sortable fields. |
+| `onEndpointChange` | `(nextEndPoint: string) => void` | **Required** | Callback receiving the updated endpoint with or without `sortby`. |
+| `defaultValue` | `string \| null` | `null` | Initial sort field (`null` = default sort by `id`). |
+| `className` | `string` | `""` | Extra CSS classes for the wrapper. |

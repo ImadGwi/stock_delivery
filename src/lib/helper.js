@@ -1,4 +1,5 @@
-import { getOrderStatus } from "@/lib/api/enums";
+import { getOrderStatus } from "@/lib/enums";
+import { toast } from "sonner";
 
 function toValidDate(dateInput) {
   if (!dateInput) return null;
@@ -99,6 +100,11 @@ export function isDeadlinePassed(deadline) {
 export const PRODUCT_FALLBACK_IMAGE = "/placeholder/product.png";
 
 /**
+ * Global client-side cache TTL (10 minutes).
+ */
+export const CLIENT_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/**
  * Checks whether an image URL starts with http:// or https://.
  */
 export function validateImageUrl(url) {
@@ -129,3 +135,16 @@ export function computeInvoiceStats(items = []) {
   }
   return { nbProducts, totalQuantity, totalPrice };
 }
+export const copyToClipboard = async (text, successMessage) => {
+  if (!text || String(text).trim() === "") return;
+  try {
+    await navigator.clipboard.writeText(String(text));
+    const lang =
+      typeof document !== "undefined" ? document.documentElement.lang : "fr";
+    const fallback =
+      lang === "ar" ? "تم النسخ بنجاح" : "Copié dans le presse-papiers";
+    toast.success(successMessage || fallback);
+  } catch (error) {
+    console.error("Failed to copy:", error);
+  }
+};

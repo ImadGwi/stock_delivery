@@ -9,6 +9,44 @@ import { isRTL } from "@/lib/i18n/languages";
 import request from "@/lib/api/api";
 import LanguageSwitcher from "@/components/custom/shared/LanguageSwitcher";
 
+function SidebarSkeleton() {
+  return (
+    <>
+      {/* Desktop sidebar skeleton */}
+      <aside className="fixed start-0 top-0 z-40 hidden h-screen w-64 flex-col border-e border-border bg-surface p-5 lg:flex">
+        <div className="mb-6 flex items-center justify-center gap-2.5 px-2">
+          <div className="h-10 w-10 animate-pulse rounded-xl bg-surface-muted" />
+          <div className="h-4 w-28 animate-pulse rounded-md bg-surface-muted" />
+        </div>
+
+        <div className="flex-1 space-y-2.5 pe-1">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="h-11 w-full animate-pulse rounded-xl bg-surface-muted"
+            />
+          ))}
+        </div>
+
+        <div className="mt-auto space-y-2.5 border-t border-border pt-3">
+          <div className="h-9 w-full animate-pulse rounded-xl bg-surface-muted" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-surface-muted" />
+          <div className="h-14 w-full animate-pulse rounded-xl bg-surface-muted" />
+          <div className="h-10 w-full animate-pulse rounded-xl bg-surface-muted" />
+        </div>
+      </aside>
+
+      {/* Mobile top header skeleton */}
+      <header className="fixed start-0 end-0 top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-md lg:hidden">
+        <div className="h-8 w-8 animate-pulse rounded-lg bg-surface-muted" />
+        <div className="h-6 w-28 animate-pulse rounded-md bg-surface-muted" />
+        <div className="h-8 w-20 animate-pulse rounded-lg bg-surface-muted" />
+      </header>
+      <div className="h-16 lg:hidden" />
+    </>
+  );
+}
+
 const ResponsiveNav = ({
   navItems: customNavItems,
   roleTitle,
@@ -257,7 +295,7 @@ const ResponsiveNav = ({
     );
   };
 
-  if (isMobile === null) return null;
+  if (isMobile === null) return <SidebarSkeleton />;
 
   return (
     <>
@@ -272,7 +310,7 @@ const ResponsiveNav = ({
 
 export default function ResponsiveNavBar(props) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<SidebarSkeleton />}>
       <ResponsiveNav {...props} />
     </Suspense>
   );

@@ -45,9 +45,8 @@ export async function deleteInvoice(invoiceId) {
 
 /**
  * Returns the PDF URL for a given invoice id and opens it in a new tab.
- * Placeholder URL — update path when backend PDF route is finalized.
  */
 export function openInvoicePdf(invoiceId) {
   if (invoiceId === null || invoiceId === undefined) return;
-  openInNewTab(`/api/invoices/${encodeURIComponent(String(invoiceId))}/pdf`);
+  openInNewTab(`/apis/pdf/invoice/${encodeURIComponent(String(invoiceId))}`);
 }

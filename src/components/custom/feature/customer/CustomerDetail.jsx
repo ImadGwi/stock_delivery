@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
+import CustomerInvoiceList from "@/components/custom/feature/invoice/CustomerInvoiceList";
 import { deleteCustomer, getCustomer } from "@/lib/api/customer";
 import { formatDateTime } from "@/lib/helper";
 
@@ -209,6 +210,15 @@ export default function CustomerDetail({ customerId, basePath, isAdmin = false }
               )}
             </dl>
           </section>
+        )}
+
+        {!loading && !error && idValue && (
+          <CustomerInvoiceList
+            endPoint={`/api/invoices/${encodeURIComponent(String(idValue))}`}
+            storageKey={`customer-${idValue}-invoices`}
+            invoiceBasePath={isAdmin ? "/admin/invoices" : "/stocker/invoices"}
+            embedded
+          />
         )}
       </div>
     </main>

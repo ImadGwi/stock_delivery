@@ -14,7 +14,7 @@ import {
 import {
   DEFAULT_CUSTOMER_CREDIT_LIMIT,
   createCustomer,
-  getCustomers,
+  getAllCustomers,
 } from "@/lib/api/customer";
 
 const MINI_INPUT_CLASS =
@@ -24,6 +24,7 @@ export default function CustomerCombobox({
   value,
   onChange,
   disabled = false,
+  allowClear = false,
   placeholder,
 }) {
   const tCombo = useTranslations("combobox");
@@ -47,7 +48,7 @@ export default function CustomerCombobox({
     async function loadAll() {
       setLoading(true);
       try {
-        const res = await getCustomers({ per_page: -1 });
+        const res = await getAllCustomers();
         if (!active) return;
         const list = Array.isArray(res)
           ? res
@@ -135,18 +136,35 @@ export default function CustomerCombobox({
         if (!next) setShowQuickAdd(false);
       }}
     >
-      <PopoverTrigger
-        type="button"
-        disabled={disabled}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface-muted px-4 py-3 text-start text-sm text-foreground transition-colors hover:bg-surface focus:border-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <span className={selected ? "truncate font-medium" : "truncate text-muted-foreground"}>
-          {selected
-            ? selected.name
-            : placeholder ?? tCombo("selectCustomer")}
-        </span>
-        <ChevronsUpDown size={16} className="shrink-0 text-muted-foreground" />
-      </PopoverTrigger>
+      <div className="relative w-full">
+        <PopoverTrigger
+          type="button"
+          disabled={disabled}
+          className={`flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface-muted px-4 py-3 text-start text-sm text-foreground transition-colors hover:bg-surface focus:border-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+            allowClear && selected ? "pe-16" : ""
+          }`}
+        >
+          <span className={selected ? "truncate font-medium" : "truncate text-muted-foreground"}>
+            {selected
+              ? selected.name
+              : placeholder ?? tCombo("selectCustomer")}
+          </span>
+          <ChevronsUpDown size={16} className="shrink-0 text-muted-foreground" />
+        </PopoverTrigger>
+        {allowClear && selected && !disabled && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange?.(null);
+            }}
+            aria-label="Clear"
+            className="absolute inset-y-0 end-9 flex items-center px-1 text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
 
       <PopoverContent align="start" className="w-80 border border-border bg-surface p-0">
         {showQuickAdd ? (

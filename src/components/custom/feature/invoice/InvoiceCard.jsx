@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import { deleteInvoice, openInvoicePdf } from "@/lib/api/invoice";
-import { formatDateTime, isDeadlinePassed } from "@/lib/helper";
+import { copyToClipboard, formatDateTime, isDeadlinePassed } from "@/lib/helper";
 
 export default function InvoiceCard({ invoice, basePath, onDeleted }) {
   const t = useTranslations("invoices");
@@ -55,8 +55,11 @@ export default function InvoiceCard({ invoice, basePath, onDeleted }) {
             <h3 className="truncate text-base font-bold text-foreground">
               {customerName}
             </h3>
-            <span className="shrink-0 rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
-              #{String(invoiceId ?? "")}
+            <span className="shrink-0 rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground cursor-pointer"
+            onClick={() => copyToClipboard(String(invoiceId))}
+            title="copy"
+            >
+              {String(invoiceId ?? "")}
             </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">

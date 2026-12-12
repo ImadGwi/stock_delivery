@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Save, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import { getCustomerSchema } from "@/lib/schema";
@@ -29,6 +29,7 @@ export default function CustomerForm({ customerId, basePath, isAdmin = false }) 
 
   const [loadingCustomer, setLoadingCustomer] = useState(isEdit);
   const [loadError, setLoadError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -43,7 +44,7 @@ export default function CustomerForm({ customerId, basePath, isAdmin = false }) 
       location: "",
       username: "",
       password: "",
-      creditLimit: DEFAULT_CUSTOMER_CREDIT_LIMIT,
+      creditLimit: "",
     },
   });
 
@@ -241,19 +242,30 @@ export default function CustomerForm({ customerId, basePath, isAdmin = false }) 
                 <label htmlFor="customer-password" className={LABEL_CLASS}>
                   {isEdit ? t("form.passwordEditLabel") : t("form.passwordLabel")}
                 </label>
-                <input
-                  id="customer-password"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder={
-                    isEdit
-                      ? t("form.passwordEditPlaceholder")
-                      : t("form.passwordPlaceholder")
-                  }
-                  disabled={isSubmitting}
-                  className={INPUT_CLASS}
-                  {...register("password")}
-                />
+                <div className="relative">
+                  <input
+                    id="customer-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder={
+                      isEdit
+                        ? t("form.passwordEditPlaceholder")
+                        : t("form.passwordPlaceholder")
+                    }
+                    disabled={isSubmitting}
+                    className={`${INPUT_CLASS} pe-11`}
+                    {...register("password")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    tabIndex={-1}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute inset-y-0 end-3 flex items-center text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
                 {renderFieldError("password")}
               </div>
             </div>

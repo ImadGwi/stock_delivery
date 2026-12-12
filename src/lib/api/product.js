@@ -1,6 +1,70 @@
 import request from "@/lib/api/api";
+import { CLIENT_CACHE_TTL_MS } from "@/lib/helper";
 
 const PRODUCTS_ENDPOINT = "/api/products";
+
+let allProductsCache = null;
+let allProductsCacheAt = 0;
+let allProductsInFlight = null;
+
+/**
+ * Invalidates the client-side cache for getAllProducts().
+ */
+export function invalidateProductsCache() {
+  allProductsCache = null;
+  allProductsCacheAt = 0;
+  allProductsInFlight = null;
+}
+
+/**
+ * Updates a product's cached quantity in place by changedQuantity (+ to add, - to subtract).
+ */
+export function adjustCachedProductQuantity(productId, changedQuantity) {
+  if (!allProductsCache || productId === null || productId === undefined) return;
+  const delta = Number(changedQuantity) || 0;
+  if (delta === 0) return;
+
+  const list = Array.isArray(allProductsCache)
+    ? allProductsCache
+    : allProductsCache?.products ??
+    allProductsCache?.items;
+
+  if (!Array.isArray(list)) return;
+
+  const target = list.find(
+    (p) => String(p?.id ?? p?.productId) === String(productId)
+  );
+  if (target) {
+    target.quantity = Math.max(0, (Number(target.quantity) || 0) + delta);
+  }
+}
+
+/**
+ * Fetches all products (limit=-1) with a 10-minute client-side cache.
+ */
+export async function getAllProducts() {
+  const now = Date.now();
+  if (allProductsCache && now - allProductsCacheAt < CLIENT_CACHE_TTL_MS) {
+    return allProductsCache;
+  }
+
+  if (allProductsInFlight) {
+    return allProductsInFlight;
+  }
+
+  allProductsInFlight = request
+    .get(PRODUCTS_ENDPOINT, { params: { limit: -1, t: Date.now() } })
+    .then(({ data }) => {
+      allProductsCache = data;
+      allProductsCacheAt = Date.now();
+      return data;
+    })
+    .finally(() => {
+      allProductsInFlight = null;
+    });
+
+  return allProductsInFlight;
+}
 
 /**
  * Available history intervals (in months). Easily extended or changed later.
@@ -29,6 +93,7 @@ export async function getProduct(productId) {
  */
 export async function createProduct(payload) {
   const { data } = await request.post(PRODUCTS_ENDPOINT, payload);
+  invalidateProductsCache();
   return data;
 }
 
@@ -37,6 +102,7 @@ export async function createProduct(payload) {
  */
 export async function updateProduct(productId, payload) {
   const { data } = await request.put(`${PRODUCTS_ENDPOINT}/${productId}`, payload);
+  invalidateProductsCache();
   return data;
 }
 
@@ -45,6 +111,7 @@ export async function updateProduct(productId, payload) {
  */
 export async function deleteProduct(productId) {
   const { data } = await request.delete(`${PRODUCTS_ENDPOINT}/${productId}`);
+  invalidateProductsCache();
   return data;
 }
 

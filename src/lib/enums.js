@@ -85,3 +85,15 @@ export function getOrderStatus(value) {
     ) ?? EOrderStatus.PENDING
   );
 }
+
+
+
+export const DASHBOARD_PERIODS = Object.freeze([
+  "1d",
+  "7d",
+  "1m",
+  "3m",
+  "6m",
+  "12m",
+  "all",
+]);

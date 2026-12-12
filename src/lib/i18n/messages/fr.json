@@ -1,7 +1,9 @@
 {
   "common": {
     "appName": "Stock Delivery",
-    "language": "Langue"
+    "language": "Langue",
+    "copied": "Copié dans le presse-papiers",
+    "copy": "Copier"
   },
   "landing": {
     "title": "Bienvenue sur Stock Delivery",
@@ -35,6 +37,7 @@
     "dashboard": "Tableau de bord",
     "orders": "Commandes",
     "invoices": "Factures",
+    "stock": "Stock",
     "products": "Produits",
     "deliveries": "Livraisons",
     "customers": "Clients",
@@ -196,6 +199,8 @@
   },
   "invoices": {
     "title": "Factures",
+    "filterByCustomer": "Filtrer par client (tous)",
+    "clearFilter": "Effacer le filtre",
     "createTitle": "Nouvelle facture",
     "editTitle": "Modifier la facture",
     "cancelEdit": "Annuler la modification",
@@ -248,6 +253,36 @@
       "totalPrice": "Prix total"
     }
   },
+  "stock": {
+    "title": "Gestion du stock",
+    "addTitle": "Ajouter des quantités au stock",
+    "historyTitle": "Historique des ajouts",
+    "productLabel": "Produit",
+    "addedQuantityLabel": "Quantité ajoutée",
+    "removeRow": "Retirer",
+    "noItems": "Sélectionnez un ou plusieurs produits pour ajouter une quantité.",
+    "submit": "Ajouter au stock",
+    "confirmTitle": "Confirmer l'ajout au stock",
+    "confirmDescription": "Voulez-vous ajouter ces quantités au stock ?",
+    "loading": "Chargement du stock…",
+    "empty": "Aucun ajout de stock enregistré.",
+    "createdAt": "Ajouté le",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer l'ajout de stock",
+    "deleteDescription": "Êtes-vous sûr de vouloir annuler cet ajout de stock ?",
+    "deleteExpired": "Délai de 36h dépassé",
+    "toast": {
+      "saving": "Ajout au stock en cours…",
+      "saveSuccess": "Quantités ajoutées au stock.",
+      "deleting": "Suppression en cours…",
+      "deleteSuccess": "Ajout de stock supprimé.",
+      "errorFallback": "Une erreur est survenue."
+    },
+    "errors": {
+      "itemsRequired": "Sélectionnez au moins un produit.",
+      "invalidQuantity": "La quantité ajoutée doit être un entier supérieur à 0."
+    }
+  },
   "productHistory": {
     "quantityTitle": "Historique des quantités",
     "priceTitle": "Historique des prix",
@@ -276,5 +311,61 @@
     "passwordMismatch": "Les nouveaux mots de passe ne correspondent pas.",
     "passwordRequired": "Veuillez remplir tous les champs.",
     "errorFallback": "Impossible de mettre à jour le mot de passe."
+  },
+  "dashboard": {
+    "loading": "Chargement…",
+    "error": "Impossible de charger les statistiques.",
+    "empty": "Aucune donnée disponible.",
+    "periods": {
+      "1d": "1j",
+      "7d": "7j",
+      "1m": "1m",
+      "3m": "3m",
+      "6m": "6m",
+      "12m": "12m",
+      "all": "Tout"
+    },
+    "revenue": {
+      "title": "Résumé financier",
+      "totalBuy": "Total achats",
+      "totalSell": "Total ventes",
+      "netRevenue": "Revenu net"
+    },
+    "selledQuantity": {
+      "title": "Quantité vendue (30 derniers jours)",
+      "total": "Total vendu",
+      "units": "unités"
+    },
+    "topProducts": {
+      "title": "Top 5 produits vendus",
+      "units": "unités"
+    },
+    "topCustomers": {
+      "title": "Top 5 clients",
+      "byQuantity": "Par quantité",
+      "byPrice": "Par montant",
+      "units": "unités"
+    },
+    "lowStock": {
+      "title": "Alertes stock faible",
+      "remaining": "restants"
+    },
+    "salesTrend": {
+      "title": "Évolution ventes & revenus",
+      "buy": "Achats",
+      "sell": "Ventes",
+      "revenue": "Revenu"
+    }
+  },
+  "sort": {
+    "label": "Trier par",
+    "defaultId": "Par défaut",
+    "name": "Nom",
+    "productName": "Nom du produit",
+    "createdAt": "Date de création",
+    "updatedAt": "Date de modification",
+    "sellPrice": "Prix de vente",
+    "buyPrice": "Prix d'achat",
+    "quantity": "Quantité"
   }
 }
