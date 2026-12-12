@@ -7,6 +7,7 @@
 > - [product_api.md](./product_api.md) — Product quantity & price history endpoints and schemas.
 > - [change_api.md](./change_api.md) — Stock endpoints, customer invoices by ID, and 10-min client cache.
 > - [dash_api.md](./dash_api.md) — Admin & Stocker dashboard endpoints and schemas.
+> - [customer_dash_api.md](./customer_dash_api.md) — Customer dashboard endpoints and schemas.
 > - [sortBy_api.md](./sortBy_api.md) — `sortby` query parameter specification for list endpoints.
 > - [toast.md](./toast.md) — Sonner toast loading/dismiss/success/error pattern.
 

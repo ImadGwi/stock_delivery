@@ -73,3 +73,28 @@ export async function getDashboardSalesTrend(period = DEFAULT_DASHBOARD_PERIOD) 
   });
   return data;
 }
+
+/**
+ * Fetches authenticated customer's spending & purchase summary for the given period.
+ */
+export async function getCustomerDashboardSummary(
+  period = DEFAULT_DASHBOARD_PERIOD
+) {
+  const { data } = await request.get(`${DASHBOARD_ENDPOINT}/customer/summary`, {
+    params: { period: normalizePeriod(period) },
+  });
+  return data;
+}
+
+/**
+ * Fetches authenticated customer's most purchased products for the given period.
+ */
+export async function getCustomerDashboardTopProducts(
+  period = DEFAULT_DASHBOARD_PERIOD
+) {
+  const { data } = await request.get(
+    `${DASHBOARD_ENDPOINT}/customer/top-products`,
+    { params: { period: normalizePeriod(period) } }
+  );
+  return data;
+}

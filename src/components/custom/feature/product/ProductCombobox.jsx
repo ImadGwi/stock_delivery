@@ -21,6 +21,7 @@ export default function ProductCombobox({
   value,
   onChange,
   disabled = false,
+  priceField = "sellPrice",
   placeholder,
 }) {
   const tCombo = useTranslations("combobox");
@@ -268,8 +269,10 @@ export default function ProductCombobox({
                             {product.productName ?? product.name}
                           </p>
                           <p className="truncate text-[11px] text-muted-foreground">
-                            {Number(product.sellPrice ?? 0).toLocaleString()} DZD ·{" "}
-                            {tProd("stock")}: {product.quantity ?? 0}
+                            {Number(
+                              product?.[priceField] ?? product?.sellPrice ?? 0
+                            ).toLocaleString()}{" "}
+                            DZD · {tProd("stock")}: {product.quantity ?? 0}
                           </p>
                         </div>
                       </div>

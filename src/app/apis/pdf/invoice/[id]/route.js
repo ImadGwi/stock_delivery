@@ -212,6 +212,35 @@ export async function GET(req, { params }) {
     });
   } catch (error) {
     const status = error?.response?.status || 500;
+    if (status === 403) {
+      const html = `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>403 - Accès refusé</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #fafaf8; color: #1f1d1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
+    .card { max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e4ddd2; border-radius: 16px; padding: 32px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .code { display: inline-block; background: #fef2f2; color: #dc2626; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .msg-fr { font-size: 16px; font-weight: 600; margin: 0 0 14px; line-height: 1.5; }
+    .msg-ar { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.7; direction: rtl; color: #5c6082; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="code">403</span>
+    <p class="msg-fr">Si cette facture existe, elle ne vous appartient pas.</p>
+    <p class="msg-ar">إذا كانت هذه الفاتورة موجودة، فهي لا تخصك.</p>
+  </div>
+</body>
+</html>`;
+      return new NextResponse(html, {
+        status: 403,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
+
     return NextResponse.json(
       { message: error?.response?.data?.message || "Failed to generate invoice PDF" },
       { status }

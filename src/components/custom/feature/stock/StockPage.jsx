@@ -174,6 +174,7 @@ export default function StockPage({ storageKey, isAdmin = false }) {
             value={selectedProductId}
             onChange={handleSelectProduct}
             disabled={submitting}
+            priceField="buyPrice"
           />
         </div>
 

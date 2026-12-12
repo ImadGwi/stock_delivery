@@ -37,15 +37,26 @@ export default function InvoiceCreateForm({ onCreated }) {
 
     const sellPrice = Number(product?.sellPrice ?? product?.price ?? 0);
     const productName = product?.productName ?? product?.name ?? "";
+    const maxQuantity = Number(product?.quantity ?? 0);
+
+    if (maxQuantity <= 0) {
+      toast.warning(t("errors.exceedsStock", { max: 0 }));
+      return;
+    }
 
     setItems((prev) => {
       const existingIndex = prev.findIndex(
         (item) => String(item.productId) === String(prodId)
       );
       if (existingIndex !== -1) {
+        const currentQty = Number(prev[existingIndex].quantity) || 0;
+        if (currentQty >= maxQuantity) {
+          toast.warning(t("errors.exceedsStock", { max: maxQuantity }));
+          return prev;
+        }
         return prev.map((item, idx) =>
           idx === existingIndex
-            ? { ...item, quantity: Number(item.quantity) + 1 }
+            ? { ...item, quantity: currentQty + 1, maxQuantity }
             : item
         );
       }
@@ -55,6 +66,7 @@ export default function InvoiceCreateForm({ onCreated }) {
           productId: prodId,
           productName,
           quantity: 1,
+          maxQuantity,
           unitPrice: sellPrice,
         },
       ];
@@ -62,7 +74,17 @@ export default function InvoiceCreateForm({ onCreated }) {
   };
 
   const handleQuantityChange = (productId, rawValue) => {
-    const parsed = rawValue === "" ? "" : Math.max(0, parseInt(rawValue, 10) || 0);
+    const target = items.find((it) => String(it.productId) === String(productId));
+    const maxQty = target?.maxQuantity;
+    let parsed = rawValue === "" ? "" : Math.max(0, parseInt(rawValue, 10) || 0);
+    if (
+      parsed !== "" &&
+      Number.isFinite(maxQty) &&
+      parsed > maxQty
+    ) {
+      toast.warning(t("errors.exceedsStock", { max: maxQty }));
+      parsed = maxQty;
+    }
     setItems((prev) =>
       prev.map((item) =>
         String(item.productId) === String(productId)
@@ -193,6 +215,7 @@ export default function InvoiceCreateForm({ onCreated }) {
                         <input
                           type="number"
                           min="1"
+                          max={item.maxQuantity}
                           step="1"
                           value={item.quantity}
                           disabled={submitting}

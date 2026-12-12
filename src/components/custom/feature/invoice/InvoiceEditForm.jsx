@@ -9,6 +9,7 @@ import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import CustomerCombobox from "@/components/custom/feature/customer/CustomerCombobox";
 import ProductCombobox from "@/components/custom/feature/product/ProductCombobox";
 import { getInvoice, updateInvoice } from "@/lib/api/invoice";
+import { getAllProducts } from "@/lib/api/product";
 import { computeInvoiceStats } from "@/lib/helper";
 import { invoiceSchema } from "@/lib/schema";
 
@@ -34,19 +35,33 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
       setLoading(true);
       setLoadError("");
       try {
-        const res = await getInvoice(invoiceId);
+        const [res, allProdRes] = await Promise.all([
+          getInvoice(invoiceId),
+          getAllProducts().catch(() => null),
+        ]);
         if (!active) return;
         const inv = res?.invoice ?? res?.data ?? res;
+        const prodList = Array.isArray(allProdRes)
+          ? allProdRes
+          : allProdRes?.products ?? allProdRes?.items ?? allProdRes?.data ?? [];
+
         setCustomerId(String(inv?.customerId ?? ""));
         setCustomerName(inv?.customerName ?? "");
         setItems(
           Array.isArray(inv?.items)
-            ? inv.items.map((it) => ({
-                productId: it.productId,
-                productName: it.productName ?? "",
-                quantity: Number(it.quantity ?? 1),
-                unitPrice: Number(it.unitPrice ?? it.sellPrice ?? 0),
-              }))
+            ? inv.items.map((it) => {
+                const matched = prodList.find(
+                  (p) => String(p?.id ?? p?.productId) === String(it.productId)
+                );
+                const stockQty = matched ? Number(matched.quantity ?? 0) : undefined;
+                return {
+                  productId: it.productId,
+                  productName: it.productName ?? matched?.productName ?? "",
+                  quantity: Number(it.quantity ?? 1),
+                  maxQuantity: stockQty,
+                  unitPrice: Number(it.unitPrice ?? it.sellPrice ?? 0),
+                };
+              })
             : []
         );
         setUpdateDeadline(inv?.updateDeadline ?? null);
@@ -78,15 +93,26 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
 
     const sellPrice = Number(product?.sellPrice ?? product?.price ?? 0);
     const productName = product?.productName ?? product?.name ?? "";
+    const maxQuantity = Number(product?.quantity ?? 0);
+
+    if (maxQuantity <= 0) {
+      toast.warning(t("errors.exceedsStock", { max: 0 }));
+      return;
+    }
 
     setItems((prev) => {
       const existingIndex = prev.findIndex(
         (item) => String(item.productId) === String(prodId)
       );
       if (existingIndex !== -1) {
+        const currentQty = Number(prev[existingIndex].quantity) || 0;
+        if (currentQty >= maxQuantity) {
+          toast.warning(t("errors.exceedsStock", { max: maxQuantity }));
+          return prev;
+        }
         return prev.map((item, idx) =>
           idx === existingIndex
-            ? { ...item, quantity: Number(item.quantity) + 1 }
+            ? { ...item, quantity: currentQty + 1, maxQuantity }
             : item
         );
       }
@@ -96,6 +122,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
           productId: prodId,
           productName,
           quantity: 1,
+          maxQuantity,
           unitPrice: sellPrice,
         },
       ];
@@ -103,7 +130,17 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
   };
 
   const handleQuantityChange = (productId, rawValue) => {
-    const parsed = rawValue === "" ? "" : Math.max(0, parseInt(rawValue, 10) || 0);
+    const target = items.find((it) => String(it.productId) === String(productId));
+    const maxQty = target?.maxQuantity;
+    let parsed = rawValue === "" ? "" : Math.max(0, parseInt(rawValue, 10) || 0);
+    if (
+      parsed !== "" &&
+      Number.isFinite(maxQty) &&
+      parsed > maxQty
+    ) {
+      toast.warning(t("errors.exceedsStock", { max: maxQty }));
+      parsed = maxQty;
+    }
     setItems((prev) =>
       prev.map((item) =>
         String(item.productId) === String(productId)
@@ -260,6 +297,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
                             <input
                               type="number"
                               min="1"
+                              max={item.maxQuantity}
                               step="1"
                               value={item.quantity}
                               disabled={submitting}

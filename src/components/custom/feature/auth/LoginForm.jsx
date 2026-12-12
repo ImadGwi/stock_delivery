@@ -57,11 +57,29 @@ export default function LoginForm() {
       toast.dismiss(toastId);
       router.push(targetPath);
     } catch (err) {
+      console.error("Login error:", err);
       toast.dismiss(toastId);
-      const message =
-        err.response?.data?.detail ||
-        err.response?.data?.message ||
-        t("invalidCredentials");
+      const status = err?.response?.status;
+      let message;
+
+      if (status === 401) {
+        message = t("invalidCredentials");
+      } else if (status === 400) {
+        message =
+          err.response?.data?.detail ||
+          err.response?.data?.message ||
+          t("badRequest");
+      } else if (status >= 500) {
+        message = t("serverError");
+      } else if (!err?.response) {
+        message = t("networkError");
+      } else {
+        message =
+          err.response?.data?.detail ||
+          err.response?.data?.message ||
+          t("networkError");
+      }
+
       toast.error(message);
       setError(message);
     } finally {

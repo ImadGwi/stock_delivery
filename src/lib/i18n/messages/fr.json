@@ -19,6 +19,9 @@
     "submit": "Se connecter",
     "loading": "Connexion...",
     "invalidCredentials": "Identifiants incorrects.",
+    "badRequest": "Requête invalide. Vérifiez les champs saisis.",
+    "serverError": "Erreur serveur. Veuillez réessayer plus tard.",
+    "networkError": "Erreur serveur. Veuillez réessayer plus tard.",
     "unknownRole": "Rôle non reconnu.",
     "backHome": "Retour à l'accueil"
   },
@@ -82,7 +85,7 @@
       "loadingProduct": "Chargement du produit…",
       "loadError": "Impossible de charger les informations du produit.",
       "productNameLabel": "Nom du produit",
-      "productNamePlaceholder": "Ex : Lait Candia 1L",
+      "productNamePlaceholder": "Ex : Robe",
       "sellPriceLabel": "Prix de vente (DZD)",
       "sellPricePlaceholder": "0.00",
       "buyPriceLabel": "Prix d'achat (DZD)",
@@ -245,6 +248,7 @@
       "customerRequired": "Veuillez sélectionner un client.",
       "itemsRequired": "Ajoutez au moins un produit à la facture.",
       "invalidQuantity": "La quantité doit être un entier supérieur à 0.",
+      "exceedsStock": "La quantité ne peut pas dépasser le stock disponible ({max}).",
       "productRequired": "Veuillez sélectionner un produit."
     },
     "stats": {
@@ -355,6 +359,17 @@
       "buy": "Achats",
       "sell": "Ventes",
       "revenue": "Revenu"
+    },
+    "customerSummary": {
+      "title": "Mes achats",
+      "totalSpent": "Total dépensé",
+      "totalQuantity": "Produits achetés",
+      "totalInvoices": "Factures",
+      "units": "unités"
+    },
+    "customerTopProducts": {
+      "title": "Mes produits les plus achetés",
+      "units": "unités"
     }
   },
   "sort": {

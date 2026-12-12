@@ -19,6 +19,9 @@
     "submit": "تسجيل الدخول",
     "loading": "جاري التحقق...",
     "invalidCredentials": "بيانات الدخول غير صحيحة.",
+    "badRequest": "طلب غير صالح. يرجى التحقق من البيانات المدخلة",
+    "serverError": "خطأ في الخادم. يرجى المحاولة لاحقاً",
+    "networkError": "خطأ في الخادم. يرجى المحاولة لاحق",
     "unknownRole": "دور المستخدم غير معروف.",
     "backHome": "العودة إلى الرئيسية"
   },
@@ -82,7 +85,7 @@
       "loadingProduct": "جاري تحميل المنتج…",
       "loadError": "تعذر تحميل بيانات المنتج.",
       "productNameLabel": "اسم المنتج",
-      "productNamePlaceholder": "مثال: حليب كانديا 1 لتر",
+      "productNamePlaceholder": "مثال: عباءة",
       "sellPriceLabel": "سعر البيع (دج)",
       "sellPricePlaceholder": "0.00",
       "buyPriceLabel": "سعر الشراء (دج)",
@@ -245,6 +248,7 @@
       "customerRequired": "يرجى اختيار عميل.",
       "itemsRequired": "أضف منتجاً واحداً على الأقل إلى الفاتورة.",
       "invalidQuantity": "يجب أن تكون الكمية عدداً صحيحاً أكبر من 0.",
+      "exceedsStock": "لا يمكن أن تتجاوز الكمية المخزون المتاح ({max}).",
       "productRequired": "يرجى اختيار منتج."
     },
     "stats": {
@@ -355,6 +359,17 @@
       "buy": "الشراء",
       "sell": "البيع",
       "revenue": "الربح"
+    },
+    "customerSummary": {
+      "title": "مشترياتي",
+      "totalSpent": "إجمالي الإنفاق",
+      "totalQuantity": "المنتجات المشتراة",
+      "totalInvoices": "الفواتير",
+      "units": "وحدة"
+    },
+    "customerTopProducts": {
+      "title": "أكثر المنتجات شراءً",
+      "units": "وحدة"
     }
   },
   "sort": {
