@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getDashboardSelledQuantity } from "@/lib/api/dashboard";
 import { formatDate } from "@/lib/helper";
 
@@ -39,13 +39,14 @@ export default function SelledQuantityChart() {
         <div className="rounded-xl border border-border bg-surface-muted px-3.5 py-2"><span className="text-xs text-muted-foreground">{t("selledQuantity.total")}</span><p className="mt-0.5 text-sm font-bold text-foreground">{totalQuantity.toLocaleString()} {t("selledQuantity.units")}</p></div>
       </div>
       {loading ? <p className="py-16 text-center text-sm text-muted-foreground">{t("loading")}</p> : error ? <p className="py-16 text-center text-sm text-danger">{t("error")}</p> : items.length === 0 ? <p className="py-16 text-center text-sm text-muted-foreground">{t("empty")}</p> : (
-        <div className="h-64 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={items} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <div className="h-64 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><AreaChart data={items} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs><linearGradient id="soldQuantityFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.45} /><stop offset="100%" stopColor="var(--primary)" stopOpacity={0.03} /></linearGradient></defs>
           <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 5" />
           <XAxis dataKey="date" tickFormatter={dateLabel} tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} minTickGap={28} />
           <YAxis tickLine={false} axisLine={false} width={42} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-          <Tooltip labelFormatter={dateLabel} formatter={(value) => [`${Number(value).toLocaleString()} ${t("selledQuantity.units")}`, t("selledQuantity.title")]} cursor={{ fill: "var(--surface-muted)", opacity: 0.65 }} contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--foreground)" }} />
-          <Bar dataKey="quantity" fill="var(--secondary)" radius={[5, 5, 0, 0]} maxBarSize={22} />
-        </BarChart></ResponsiveContainer></div>
+          <Tooltip labelFormatter={dateLabel} formatter={(value) => [`${Number(value).toLocaleString()} ${t("selledQuantity.units")}`, t("selledQuantity.title")]} cursor={{ stroke: "var(--primary)", strokeDasharray: "4 4" }} contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--foreground)" }} />
+          <Area type="monotone" dataKey="quantity" stroke="var(--primary-hover)" strokeWidth={3} fill="url(#soldQuantityFill)" activeDot={{ r: 5, fill: "var(--primary-hover)", stroke: "var(--surface)", strokeWidth: 2 }} dot={false} />
+        </AreaChart></ResponsiveContainer></div>
       )}
     </section>
   );
