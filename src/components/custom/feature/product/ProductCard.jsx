@@ -11,17 +11,18 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
   const t = useTranslations("products");
   const router = useRouter();
 
-  const productId =  product?.productId;
-  const name =
-    product?.productName ;
+  const productId = product?.id;
+  const name = product?.productName ?? product?.name ?? t("unknownProduct");
   const sellPrice = product?.sellPrice;
   const buyPrice = product?.buyPrice;
   const quantity = product?.quantity;
   const selledQuantity = product?.selledQuantity;
-  const rawImage = product?.image_url;
+  const rawImage = product?.image_url ?? product?.imageUrl;
   const imageSrc = validateImageUrl(rawImage)
     ? rawImage.trim()
     : PRODUCT_FALLBACK_IMAGE;
+  const sourceProductId = product?.sourceProductId;
+  const canEdit = Boolean(productId) && sourceProductId == null;
 
   const openProduct = () => {
     if (!productId) return;
@@ -30,7 +31,7 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
 
   const openEdit = (event) => {
     event.stopPropagation();
-    if (!productId) return;
+    if (!canEdit) return;
     router.push(`${basePath}/add?productId=${encodeURIComponent(productId)}`);
   };
 
@@ -79,13 +80,16 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div
+          className="flex shrink-0 items-center gap-1"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             type="button"
             onClick={openEdit}
-            disabled={!productId}
+            disabled={!canEdit}
             aria-label={t("edit")}
-            className="rounded-lg p-2 text-secondary transition-colors hover:bg-surface-muted disabled:opacity-40"
+            className="rounded-lg p-2 text-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Pencil size={16} />
           </button>

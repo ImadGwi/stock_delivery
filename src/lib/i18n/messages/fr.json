@@ -6,8 +6,35 @@
     "copy": "Copier"
   },
   "landing": {
-    "title": "Bienvenue sur Stock Delivery",
-    "cta": "Se connecter"
+    "badge": "Distribution & Grossiste Textile",
+    "title": "Gérez votre stock de vêtements et livraisons avec précision",
+    "subtitle": "Suivez vos collections, gérez vos clients professionnels, générez vos factures PDF et pilotez votre rentabilité en temps réel.",
+    "cta": "Se connecter",
+    "imageAlt": "Entrepôt de distribution organisé avec des rayonnages de stock",
+    "preview": {
+      "title": "Aperçu du tableau de bord",
+      "subtitle": "Votre activité en un coup d’œil",
+      "live": "EN DIRECT",
+      "stock": "Niveau de stock",
+      "sales": "Tendance des ventes",
+      "stockChartAlt": "Graphique illustratif du niveau de stock",
+      "salesChartAlt": "Graphique illustratif de la tendance des ventes"
+    },
+    "features": {
+      "stockTitle": "Stock Textile en Temps Réel",
+      "stockDesc": "Contrôlez les entrées de stock, les quantités disponibles et les alertes de réapprovisionnement.",
+      "invoiceTitle": "Facturation & PDF Instantané",
+      "invoiceDesc": "Créez vos factures clients en quelques secondes avec calcul automatique et export PDF.",
+      "analyticsTitle": "Suivi des Prix & Revenus",
+      "analyticsDesc": "Analysez l'évolution des prix d'achat, de vente et les marges sur plusieurs périodes."
+    },
+    "categoriesTitle": "Nos gammes de vêtements",
+    "categories": {
+      "tops": "Hauts & Chemises",
+      "denim": "Pantalons & Jeans",
+      "outerwear": "Vestes & Manteaux",
+      "knitwear": "Pulls & Maille"
+    }
   },
   "login": {
     "title": "Connexion",

@@ -5,6 +5,7 @@
 > - [sharedCompo.md](./sharedCompo.md) — Required shared UI components and their props.
 > - [schema_api.md](./schema_api.md) — Expected request and response payloads for API endpoints.
 > - [product_api.md](./product_api.md) — Product quantity & price history endpoints and schemas.
+> - [product_history_api.md](./product_history_api.md) — Product price (`?type=buy|sell`) & quantity history endpoints.
 > - [change_api.md](./change_api.md) — Stock endpoints, customer invoices by ID, and 10-min client cache.
 > - [dash_api.md](./dash_api.md) — Admin & Stocker dashboard endpoints and schemas.
 > - [customer_dash_api.md](./customer_dash_api.md) — Customer dashboard endpoints and schemas.

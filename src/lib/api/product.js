@@ -130,15 +130,21 @@ export async function getProductQuantityHistory(productId, period = 6) {
 }
 
 /**
- * Fetches product buyPrice & sellPrice history for the given period (in months).
+ * Fetches product price history ("buy" or "sell") for the given period (in months).
+ * No API-level cache — caching is handled per-component if needed.
  */
-export async function getProductPriceHistory(productId, period = 6) {
+export async function getProductPriceHistory(
+  productId,
+  period = 6,
+  type = "sell"
+) {
+  const priceType = type === "buy" ? "buy" : "sell";
   const { data } = await request.get(
     `${PRODUCTS_ENDPOINT}/${productId}/price-history`,
-    { params: { period } }
+    { params: { period, type: priceType } }
   );
   const history = Array.isArray(data)
     ? data
     : data?.history ?? data?.items ?? data?.data ?? [];
-  return { productId, period, history };
+  return { productId, period, type: priceType, history };
 }

@@ -140,7 +140,7 @@ export default function ProductQuantityHistory({ productId }) {
           <div className="w-full overflow-x-auto" dir="ltr">
             <svg
               viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-              className="h-56 w-full min-w-[420px]"
+              className="h-56 w-full min-w-105"
               onMouseLeave={() => setHoveredIdx(null)}
             >
               {/* Horizontal grid lines */}

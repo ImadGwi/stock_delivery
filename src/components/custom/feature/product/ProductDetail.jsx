@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
@@ -16,6 +16,7 @@ import ProductPriceHistory from "@/components/custom/feature/product/ProductPric
 
 export default function ProductDetail({ productId, basePath, isAdmin = false }) {
   const t = useTranslations("products");
+  const locale = useLocale();
   const router = useRouter();
 
   const [product, setProduct] = useState(null);
@@ -63,10 +64,13 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
   const selledQuantity = product?.selledQuantity ?? 0;
   const createdAt = product?.createdAt;
   const updatedAt = product?.updatedAt;
-  const rawImage = product?.image ?? product?.imageUrl ?? product?.img;
+  const rawImage = product?.imageUrl ?? product?.image_url;
   const imageSrc = validateImageUrl(rawImage)
     ? rawImage.trim()
     : PRODUCT_FALLBACK_IMAGE;
+  const sourceProductId = product?.sourceProductId;
+  const canEdit =
+    !loading && !error && Boolean(product) && sourceProductId == null;
 
   return (
     <main data-is-admin={isAdmin} className="flex flex-1 flex-col items-center p-6 w-full">
@@ -85,13 +89,19 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              href={`${basePath}/add?productId=${encodeURIComponent(productId)}`}
-              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-muted"
+            <button
+              type="button"
+              disabled={!canEdit}
+              onClick={() =>
+                router.push(
+                  `${basePath}/add?productId=${encodeURIComponent(productId)}`
+                )
+              }
+              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
               <Pencil size={16} />
               {t("edit")}
-            </Link>
+            </button>
 
             <ConfirmButton
               type="button"
@@ -185,7 +195,7 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
                   {t("createdAt")}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-foreground">
-                  {formatDateTime(createdAt)}
+                  {formatDateTime(createdAt, locale)}
                 </dd>
               </div>
 
@@ -195,7 +205,7 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
                     {t("updatedAt")}
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-foreground">
-                    {formatDateTime(updatedAt)}
+                    {formatDateTime(updatedAt, locale)}
                   </dd>
                 </div>
               )}
