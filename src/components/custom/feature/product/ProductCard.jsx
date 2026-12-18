@@ -21,8 +21,7 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
   const imageSrc = validateImageUrl(rawImage)
     ? rawImage.trim()
     : PRODUCT_FALLBACK_IMAGE;
-  const sourceProductId = product?.sourceProductId;
-  const canEdit = Boolean(productId) && sourceProductId == null;
+  const canEdit = Boolean(productId);
 
   const openProduct = () => {
     if (!productId) return;

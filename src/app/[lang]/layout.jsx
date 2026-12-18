@@ -19,7 +19,7 @@ const cairo = Cairo({
 });
 
 export const metadata = {
-  title: "Stock Delivery",
+  title: "Robesi Delivery",
   description: "Application multilingue de gestion de stock et livraison",
 };
 

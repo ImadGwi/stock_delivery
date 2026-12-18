@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, ImagePlus, Save, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
 import { getProductSchema } from "@/lib/schema";
@@ -13,10 +14,12 @@ import {
   deleteProduct,
   getProduct,
   updateProduct,
+  uploadProductImage,
 } from "@/lib/api/product";
+import { PRODUCT_FALLBACK_IMAGE, getProductImageUrl } from "@/lib/helper";
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:bg-surface placeholder:text-muted-foreground disabled:opacity-60";
+  "w-full rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:bg-surface placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60";
 
 const LABEL_CLASS =
   "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground";
@@ -28,6 +31,12 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
 
   const [loadingProduct, setLoadingProduct] = useState(isEdit);
   const [loadError, setLoadError] = useState("");
+  const [sourceProductId, setSourceProductId] = useState(null);
+  const [existingImageUrl, setExistingImageUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  const isDerivedProduct = isEdit && sourceProductId != null;
 
   const {
     register,
@@ -56,6 +65,12 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
         const res = await getProduct(productId);
         if (!active) return;
         const product = res?.product ?? res?.data ?? res;
+        const srcId = product?.sourceProductId ?? product?.source_product_id ?? null;
+        const imgUrl = product?.imageUrl ?? product?.image_url ?? product?.image ?? "";
+
+        setSourceProductId(srcId);
+        setExistingImageUrl(imgUrl);
+
         reset({
           productName: product?.productName ?? product?.name ?? "",
           sellPrice: product?.sellPrice ?? product?.price ?? "",
@@ -77,19 +92,55 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
     };
   }, [productId, isEdit, reset, t]);
 
+  useEffect(() => {
+    if (!selectedFile) {
+      setPreviewUrl("");
+      return;
+    }
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [selectedFile]);
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0] ?? null;
+    setSelectedFile(file);
+  };
+
   const handleConfirmedSubmit = () =>
     new Promise((resolve, reject) => {
       handleSubmit(
         async (values) => {
           try {
+            let finalImageUrl = existingImageUrl || undefined;
+
+            if (selectedFile && !isDerivedProduct) {
+              const uploadToastId = toast.loading(t("form.uploadingImage"));
+              try {
+                const uploaded = await uploadProductImage(selectedFile);
+                finalImageUrl =
+                  uploaded?.imageUrl ??
+                  uploaded?.image_url ??
+                  finalImageUrl;
+                toast.dismiss(uploadToastId);
+              } catch (uploadErr) {
+                toast.dismiss(uploadToastId);
+                throw uploadErr;
+              }
+            }
+
+            // Always send the whole product info in the body
             const payload = {
               productName: values.productName.trim(),
               sellPrice: Number(values.sellPrice),
               buyPrice: Number(values.buyPrice),
               quantity: Number(values.quantity),
-              ...(isEdit && values.selledQuantity !== undefined
-                ? { selledQuantity: Number(values.selledQuantity) }
+              ...(isEdit
+                ? { selledQuantity: Number(values.selledQuantity ?? 0) }
                 : {}),
+              ...(finalImageUrl ? { imageUrl: finalImageUrl } : {}),
             };
 
             if (isEdit) {
@@ -102,7 +153,10 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
             router.refresh();
             resolve();
           } catch (err) {
-            const message = err?.response?.data?.message || err?.message;
+            const message =
+              err?.response?.data?.detail ||
+              err?.response?.data?.message ||
+              err?.message;
             reject(message ? new Error(message) : err);
           }
         },
@@ -124,6 +178,8 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
     if (!messageKey) return null;
     return <p className="mt-1 text-xs text-danger">{t(`errors.${messageKey}`)}</p>;
   };
+
+  const displayImageSrc = previewUrl || getProductImageUrl(existingImageUrl);
 
   return (
     <main data-is-admin={isAdmin} className="flex flex-1 flex-col items-center p-6 w-full">
@@ -167,7 +223,54 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
           </div>
         ) : (
           <section className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm">
+            {isDerivedProduct && (
+              <div className="mb-4 rounded-xl border border-warning/30 bg-surface-muted px-4 py-3 text-xs font-medium text-warning">
+                {t("form.derivedNotice")}
+              </div>
+            )}
+
             <form onSubmit={(event) => event.preventDefault()} className="space-y-4">
+              {/* Image Picker & Preview */}
+              <div>
+                <span className={LABEL_CLASS}>{t("form.imageLabel")}</span>
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-muted">
+                    <img
+                      src={displayImageSrc}
+                      alt={t("form.imageLabel")}
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(PRODUCT_FALLBACK_IMAGE)) {
+                          e.currentTarget.src = PRODUCT_FALLBACK_IMAGE;
+                        }
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <label
+                    htmlFor="product-image-input"
+                    className={`inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-4 py-2.5 text-xs font-semibold text-foreground transition-colors ${
+                      isSubmitting || isDerivedProduct
+                        ? "cursor-not-allowed opacity-60"
+                        : "cursor-pointer hover:bg-surface"
+                    }`}
+                  >
+                    <ImagePlus size={16} />
+                    {existingImageUrl || selectedFile
+                      ? t("form.changeImage")
+                      : t("form.chooseImage")}
+                  </label>
+                  <input
+                    id="product-image-input"
+                    type="file"
+                    accept="image/*"
+                    disabled={isSubmitting || isDerivedProduct}
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label htmlFor="product-name" className={LABEL_CLASS}>
                   {t("form.productNameLabel")}
@@ -176,7 +279,7 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
                   id="product-name"
                   type="text"
                   placeholder={t("form.productNamePlaceholder")}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isDerivedProduct}
                   className={INPUT_CLASS}
                   {...register("productName")}
                 />
@@ -230,7 +333,7 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
                     step="1"
                     min="0"
                     placeholder={t("form.quantityPlaceholder")}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isDerivedProduct}
                     className={INPUT_CLASS}
                     {...register("quantity")}
                   />
@@ -248,7 +351,7 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
                       step="1"
                       min="0"
                       placeholder={t("form.selledQuantityPlaceholder")}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isDerivedProduct}
                       className={INPUT_CLASS}
                       {...register("selledQuantity")}
                     />

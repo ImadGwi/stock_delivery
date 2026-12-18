@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Stock Delivery",
+    "appName": "Robesi Delivery",
     "language": "Langue",
     "copied": "Copié dans le presse-papiers",
     "copy": "Copier"
@@ -121,6 +121,11 @@
       "quantityPlaceholder": "0",
       "selledQuantityLabel": "Quantité vendue",
       "selledQuantityPlaceholder": "0",
+      "imageLabel": "Image du produit",
+      "chooseImage": "Choisir une image",
+      "changeImage": "Changer l'image",
+      "uploadingImage": "Téléchargement de l'image…",
+      "derivedNotice": "Ce produit est lié à un produit source : seuls le prix de vente et le prix d'achat peuvent être modifiés.",
       "saveCreate": "Créer le produit",
       "saveEdit": "Enregistrer les modifications",
       "createConfirmTitle": "Créer le produit",

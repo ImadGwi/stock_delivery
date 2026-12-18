@@ -171,7 +171,7 @@ const ResponsiveNav = ({
       <div className="mb-6 flex w-full items-center justify-center px-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground shadow-sm">
-            SD
+            RD
           </div>
           <div className="flex flex-col">
             <span className="text-base font-bold leading-none tracking-tight text-foreground">
@@ -209,7 +209,7 @@ const ResponsiveNav = ({
 
       <div className="flex items-center gap-2">
         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-          SD
+          RD
         </div>
         <span className="text-sm font-bold text-foreground">{tCommon("appName")}</span>
       </div>
@@ -246,7 +246,7 @@ const ResponsiveNav = ({
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-                SD
+                RD
               </div>
               <span className="text-base font-bold text-foreground">
                 {tCommon("appName")}

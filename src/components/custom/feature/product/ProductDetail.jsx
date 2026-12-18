@@ -68,9 +68,7 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
   const imageSrc = validateImageUrl(rawImage)
     ? rawImage.trim()
     : PRODUCT_FALLBACK_IMAGE;
-  const sourceProductId = product?.sourceProductId;
-  const canEdit =
-    !loading && !error && Boolean(product) && sourceProductId == null;
+  const canEdit = !loading && !error && Boolean(product);
 
   return (
     <main data-is-admin={isAdmin} className="flex flex-1 flex-col items-center p-6 w-full">

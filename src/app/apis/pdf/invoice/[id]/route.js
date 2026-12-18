@@ -23,154 +23,370 @@ try {
   headerLogoSrc = null;
 }
 
+// Site theme palette (mirrors src/app/globals.css)
+const COLORS = {
+  primary: "#f2cc8f",
+  primaryForeground: "#1f1d1a",
+  primaryHover: "#e6b970",
+  background: "#fafaf8",
+  surface: "#ffffff",
+  surfaceMuted: "#f3efe8",
+  foreground: "#1f1d1a",
+  mutedForeground: "#6b6560",
+  border: "#e4ddd2",
+};
+
+// Helvetica can't render the narrow/non-breaking spaces produced by fr-FR
+// number formatting, so normalize them to regular spaces.
+const formatNumber = (n) =>
+  Number(n || 0)
+    .toLocaleString("fr-FR")
+    .replace(/[\u202f\u00a0]/g, " ");
+
+const formatMoney = (n) => `${formatNumber(n)} DZD`;
+
 const styles = StyleSheet.create({
   page: {
-    padding: 32,
     fontSize: 10,
     fontFamily: "Helvetica",
-    color: "#1f1d1a",
+    color: COLORS.foreground,
+    backgroundColor: COLORS.surface,
+    paddingBottom: 56,
   },
-  headerLogo: {
+
+  /* Top accent: primary bar with a short accent segment */
+  topBar: {
+    flexDirection: "row",
+    height: 6,
     width: "100%",
-    maxHeight: 90,
-    objectFit: "contain",
-    marginBottom: 16,
   },
-  titleRow: {
+  topBarPrimary: { flex: 1, backgroundColor: COLORS.primary },
+  topBarAccent: { width: 90, backgroundColor: COLORS.primaryHover },
+
+  content: {
+    paddingHorizontal: 40,
+    paddingTop: 28,
+  },
+
+  /* Header: logo (no card) on the left, document title on the right */
+  header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    borderBottomWidth: 1,
-    borderBottomColor: "#e4ddd2",
-    paddingBottom: 12,
-    marginBottom: 16,
+    marginBottom: 28,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: "bold",
+  logo: {
+    width: 170,
+    height: 52,
+    objectFit: "contain",
+    objectPosition: "left center",
   },
-  metaText: {
-    fontSize: 9,
-    color: "#6b6560",
-    marginTop: 3,
+  brandFallback: {
+    fontSize: 16,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
   },
-  customerBox: {
-    backgroundColor: "#f3efe8",
-    padding: 10,
-    borderRadius: 6,
-    marginBottom: 16,
+  headerRight: {
+    alignItems: "flex-end",
   },
-  customerLabel: {
+  docType: {
+    fontSize: 24,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
+    letterSpacing: 2,
+  },
+  docNumber: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.mutedForeground,
+    marginTop: 4,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    marginBottom: 22,
+  },
+
+  /* Info row */
+  infoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 26,
+  },
+  infoBlock: { flex: 1 },
+  infoBlockRight: { flex: 1, alignItems: "flex-end" },
+  infoLabel: {
     fontSize: 8,
-    color: "#6b6560",
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.mutedForeground,
     textTransform: "uppercase",
-    marginBottom: 3,
+    letterSpacing: 1,
+    marginBottom: 5,
   },
   customerName: {
-    fontSize: 12,
-    fontWeight: "bold",
+    fontSize: 14,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
   },
+  infoValue: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
+  },
+
+  /* Table */
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#f3efe8",
-    borderBottomWidth: 1,
-    borderBottomColor: "#e4ddd2",
-    paddingVertical: 7,
-    paddingHorizontal: 8,
-    fontWeight: "bold",
-    fontSize: 9,
+    backgroundColor: COLORS.foreground,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+  th: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.surface,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
   },
   tableRow: {
     flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#e4ddd2",
-    paddingVertical: 7,
-    paddingHorizontal: 8,
-    fontSize: 9,
+    borderBottomColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
-  colProduct: { flex: 3 },
-  colQty: { flex: 1, textAlign: "right" },
-  colPrice: { flex: 1.5, textAlign: "right" },
-  colTotal: { flex: 1.5, textAlign: "right" },
-  summaryRow: {
+  tableRowAlt: { backgroundColor: COLORS.background },
+  td: { fontSize: 9.5, color: COLORS.foreground },
+  tdMuted: { fontSize: 9.5, color: COLORS.mutedForeground },
+  tdBold: {
+    fontSize: 9.5,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
+  },
+  colIndex: { width: 24 },
+  colProduct: { flex: 3.2, paddingRight: 8 },
+  colQty: { flex: 0.9, textAlign: "right" },
+  colPrice: { flex: 1.6, textAlign: "right" },
+  colTotal: { flex: 1.7, textAlign: "right" },
+
+  /* Summary */
+  summaryWrapper: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    marginTop: 16,
-    paddingTop: 10,
-    borderTopWidth: 1.5,
-    borderTopColor: "#1f1d1a",
+    marginTop: 20,
+  },
+  summaryBox: {
+    width: 240,
+    borderRadius: 8,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  summarySubRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    backgroundColor: COLORS.surfaceMuted,
+  },
+  summarySubLabel: { fontSize: 9, color: COLORS.mutedForeground },
+  summarySubValue: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
+  },
+  summaryTotalRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    backgroundColor: COLORS.primary,
   },
   summaryLabel: {
-    fontSize: 12,
-    fontWeight: "bold",
-    marginRight: 16,
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.primaryForeground,
+    textTransform: "uppercase",
+    letterSpacing: 1,
   },
   summaryValue: {
-    fontSize: 12,
-    fontWeight: "bold",
+    fontSize: 14,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.primaryForeground,
+  },
+
+  /* Footer (fixed on every page) */
+  footer: {
+    position: "absolute",
+    left: 40,
+    right: 40,
+    bottom: 22,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  footerText: { fontSize: 8, color: COLORS.mutedForeground },
+  footerBrand: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
   },
 });
 
 function InvoicePDF({ invoice }) {
   const items = Array.isArray(invoice?.items) ? invoice.items : [];
+  const totalQuantity = items.reduce(
+    (sum, it) => sum + (Number(it?.quantity) || 0),
+    0
+  );
   const totalPrice =
     invoice?.totalPrice ??
     items.reduce(
       (sum, it) =>
-        sum + (Number(it?.quantity) || 0) * (Number(it?.unitPrice ?? it?.sellPrice) || 0),
+        sum +
+        (Number(it?.quantity) || 0) *
+          (Number(it?.unitPrice ?? it?.sellPrice) || 0),
       0
     );
 
   const createdAt = invoice?.createdAt
-    ? new Date(invoice.createdAt).toLocaleString("fr-FR")
+    ? new Date(invoice.createdAt).toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : "—";
 
-  return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        {headerLogoSrc && <Image src={headerLogoSrc} style={styles.headerLogo} />}
+  const customer =
+    invoice?.customerName ??
+    invoice?.customer?.name ??
+    String(invoice?.customerId ?? "—");
 
-        <View style={styles.titleRow}>
+  return (
+    <Document title={`Facture #${invoice?.id ?? ""}`} author="Robesi Delivery">
+      <Page size="A4" style={styles.page}>
+        {/* <View style={styles.topBar} fixed>
+          <View style={styles.topBarPrimary} />
+          <View style={styles.topBarAccent} />
+        </View> */}
+
+        <View style={styles.content}>
+          {/* Header */}
+          <View style={styles.header}>
+            {headerLogoSrc ? (
+              <Image src={headerLogoSrc} style={styles.logo} />
+            ) : (
+              <Text style={styles.brandFallback}>Robesi Delivery</Text>
+            )}
+
+            <View style={styles.headerRight}>
+              <Text style={styles.docType}>FACTURE</Text>
+              <Text style={styles.docNumber}>
+                N° {String(invoice?.id ?? "")}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Info */}
+          <View style={styles.infoRow}>
+            <View style={styles.infoBlock}>
+              <Text style={styles.infoLabel}>Facturé à</Text>
+              <Text style={styles.customerName}>{customer}</Text>
+            </View>
+            <View style={styles.infoBlockRight}>
+              <Text style={styles.infoLabel}>Date d&apos;émission</Text>
+              <Text style={styles.infoValue}>{createdAt}</Text>
+            </View>
+          </View>
+
+          {/* Table */}
           <View>
-            <Text style={styles.title}>Facture #{String(invoice?.id ?? "")}</Text>
-            <Text style={styles.metaText}>Date: {createdAt}</Text>
+            <View style={styles.tableHeader} fixed>
+              <Text style={[styles.th, styles.colIndex]}>#</Text>
+              <Text style={[styles.th, styles.colProduct]}>Produit</Text>
+              <Text style={[styles.th, styles.colQty]}>Qté</Text>
+              <Text style={[styles.th, styles.colPrice]}>Prix unit.</Text>
+              <Text style={[styles.th, styles.colTotal]}>Sous-total</Text>
+            </View>
+
+            {items.map((item, idx) => {
+              const qty = Number(item?.quantity) || 0;
+              const unitPrice = Number(item?.unitPrice ?? item?.sellPrice) || 0;
+              const lineTotal = qty * unitPrice;
+
+              return (
+                <View
+                  key={item?.productId ?? idx}
+                  style={[styles.tableRow, idx % 2 === 1 && styles.tableRowAlt]}
+                  wrap={false}
+                >
+                  <Text style={[styles.tdMuted, styles.colIndex]}>
+                    {idx + 1}
+                  </Text>
+                  <Text style={[styles.td, styles.colProduct]}>
+                    {item?.productName ??
+                      item?.product?.productName ??
+                      String(item?.productId ?? "")}
+                  </Text>
+                  <Text style={[styles.td, styles.colQty]}>{qty}</Text>
+                  <Text style={[styles.td, styles.colPrice]}>
+                    {formatMoney(unitPrice)}
+                  </Text>
+                  <Text style={[styles.tdBold, styles.colTotal]}>
+                    {formatMoney(lineTotal)}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+
+          {/* Summary */}
+          <View style={styles.summaryWrapper} wrap={false}>
+            <View style={styles.summaryBox}>
+              <View style={styles.summarySubRow}>
+                <Text style={styles.summarySubLabel}>Articles</Text>
+                <Text style={styles.summarySubValue}>{items.length}</Text>
+              </View>
+              <View style={styles.summarySubRow}>
+                <Text style={styles.summarySubLabel}>Quantité totale</Text>
+                <Text style={styles.summarySubValue}>{totalQuantity}</Text>
+              </View>
+              <View style={styles.summaryTotalRow}>
+                <Text style={styles.summaryLabel}>Total</Text>
+                <Text style={styles.summaryValue}>
+                  {formatMoney(totalPrice)}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 
-        <View style={styles.customerBox}>
-          <Text style={styles.customerLabel}>Client</Text>
-          <Text style={styles.customerName}>
-            {invoice?.customerName ?? invoice?.customer?.name ?? String(invoice?.customerId ?? "—")}
-          </Text>
-        </View>
-
-        <View style={styles.tableHeader}>
-          <Text style={styles.colProduct}>Produit</Text>
-          <Text style={styles.colQty}>Qté</Text>
-          <Text style={styles.colPrice}>Prix unit.</Text>
-          <Text style={styles.colTotal}>Sous-total</Text>
-        </View>
-
-        {items.map((item, idx) => {
-          const qty = Number(item?.quantity) || 0;
-          const unitPrice = Number(item?.unitPrice ?? item?.sellPrice) || 0;
-          const lineTotal = qty * unitPrice;
-
-          return (
-            <View key={item?.productId ?? idx} style={styles.tableRow}>
-              <Text style={styles.colProduct}>
-                {item?.productName ?? item?.product?.productName ?? String(item?.productId ?? "")}
-              </Text>
-              <Text style={styles.colQty}>{qty}</Text>
-              <Text style={styles.colPrice}>{unitPrice.toLocaleString()} DZD</Text>
-              <Text style={styles.colTotal}>{lineTotal.toLocaleString()} DZD</Text>
-            </View>
-          );
-        })}
-
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Total:</Text>
-          <Text style={styles.summaryValue}>{Number(totalPrice).toLocaleString()} DZD</Text>
+        {/* Footer */}
+        <View style={styles.footer} fixed>
+          <View style={{ flexDirection: "row" }}>
+            <Text style={styles.footerBrand}>Robesi Delivery</Text>
+            <Text style={styles.footerText}>
+              {"  ·  Document généré automatiquement"}
+            </Text>
+          </View>
+          <Text
+            style={styles.footerText}
+            render={({ pageNumber, totalPages }) =>
+              `Page ${pageNumber} / ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>
@@ -222,9 +438,9 @@ export async function GET(req, { params }) {
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #fafaf8; color: #1f1d1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
     .card { max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e4ddd2; border-radius: 16px; padding: 32px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    .code { display: inline-block; background: #fef2f2; color: #dc2626; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .code { display: inline-block; background: #f2cc8f; color: #1f1d1a; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
     .msg-fr { font-size: 16px; font-weight: 600; margin: 0 0 14px; line-height: 1.5; }
-    .msg-ar { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.7; direction: rtl; color: #5c6082; }
+    .msg-ar { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.7; direction: rtl; color: #6b6560; }
   </style>
 </head>
 <body>

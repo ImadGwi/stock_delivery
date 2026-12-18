@@ -2,6 +2,8 @@ import request from "@/lib/api/api";
 import { CLIENT_CACHE_TTL_MS } from "@/lib/helper";
 
 const PRODUCTS_ENDPOINT = "/api/products";
+// Placeholder upload endpoint — will be changed later
+const PRODUCT_IMAGE_UPLOAD_ENDPOINT = "/product/image";
 
 let allProductsCache = null;
 let allProductsCacheAt = 0;
@@ -112,6 +114,19 @@ export async function updateProduct(productId, payload) {
 export async function deleteProduct(productId) {
   const { data } = await request.delete(`${PRODUCTS_ENDPOINT}/${productId}`);
   invalidateProductsCache();
+  return data;
+}
+
+/**
+ * Uploads a product image file from the local device.
+ * Returns { ..., imageUrl: "https://..." }.
+ */
+export async function uploadProductImage(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await request.post(PRODUCT_IMAGE_UPLOAD_ENDPOINT, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return data;
 }
 
