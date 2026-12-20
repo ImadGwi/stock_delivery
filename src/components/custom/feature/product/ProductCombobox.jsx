@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +27,7 @@ export default function ProductCombobox({
   const tCombo = useTranslations("combobox");
   const tProd = useTranslations("products");
 
+  const searchInputRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -35,6 +36,7 @@ export default function ProductCombobox({
 
   // Quick-add form state (no selledQuantity at create time)
   const [productName, setProductName] = useState("");
+  const [barCode, setBarCode] = useState("");
   const [sellPrice, setSellPrice] = useState("");
   const [buyPrice, setBuyPrice] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -66,8 +68,9 @@ export default function ProductCombobox({
     if (!q) return products;
     return products.filter((p) => {
       const n = (p?.productName ?? p?.name ?? "").toLowerCase();
-      const id = String(p?.id ?? "").toLowerCase();
-      return n.includes(q) || id.includes(q);
+      const id = String(p?.id ?? p?.productId ?? "").toLowerCase();
+      const bc = String(p?.barCode ?? p?.barcode ?? "").toLowerCase();
+      return n.includes(q) || id.includes(q) || bc.includes(q);
     });
   }, [products, search]);
 
@@ -78,8 +81,31 @@ export default function ProductCombobox({
     [products, value]
   );
 
+  const handleSearchChange = (nextValue) => {
+    const code = nextValue.trim().toUpperCase();
+    if (code) {
+      const exactMatches = products.filter(
+        (p) =>
+          String(p?.barCode ?? p?.barcode ?? "")
+            .trim()
+            .toUpperCase() === code
+      );
+
+      if (exactMatches.length === 1) {
+        onChange?.(exactMatches[0]);
+        setSearch("");
+        requestAnimationFrame(() => {
+          searchInputRef.current?.focus();
+        });
+        return;
+      }
+    }
+    setSearch(nextValue);
+  };
+
   const openQuickAddForm = () => {
     setProductName(search.trim());
+    setBarCode(search.trim().toUpperCase());
     setSellPrice("");
     setBuyPrice("");
     setQuantity("");
@@ -88,7 +114,13 @@ export default function ProductCombobox({
 
   const handleQuickAdd = async (e) => {
     e.preventDefault();
-    if (!productName.trim() || sellPrice === "" || buyPrice === "" || quantity === "") {
+    if (
+      !productName.trim() ||
+      !barCode.trim() ||
+      sellPrice === "" ||
+      buyPrice === "" ||
+      quantity === ""
+    ) {
       return;
     }
 
@@ -97,6 +129,7 @@ export default function ProductCombobox({
     try {
       const payload = {
         productName: productName.trim(),
+        barCode: barCode.trim().toUpperCase(),
         sellPrice: Number(sellPrice),
         buyPrice: Number(buyPrice),
         quantity: Number(quantity),
@@ -168,6 +201,14 @@ export default function ProductCombobox({
               placeholder={tProd("form.productNamePlaceholder")}
               className={MINI_INPUT_CLASS}
             />
+            <input
+              type="text"
+              required
+              value={barCode}
+              onChange={(e) => setBarCode(e.target.value)}
+              placeholder={tProd("form.barCodeLabel")}
+              className={`${MINI_INPUT_CLASS} uppercase`}
+            />
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
@@ -213,8 +254,9 @@ export default function ProductCombobox({
         ) : (
           <Command shouldFilter={false}>
             <CommandInput
+              ref={searchInputRef}
               value={search}
-              onValueChange={setSearch}
+              onValueChange={handleSearchChange}
               placeholder={tCombo("searchProduct")}
             />
             <CommandList className="max-h-60 overflow-y-auto p-1">
@@ -243,13 +285,17 @@ export default function ProductCombobox({
                   const thumbSrc = getProductImageUrl(
                     product?.image ?? product?.imageUrl ?? product?.img
                   );
+                  const code = product?.barCode;
                   return (
                     <CommandItem
                       key={id}
                       value={String(id)}
                       onSelect={() => {
                         onChange?.(product);
-                        setOpen(false);
+                        setSearch("");
+                        requestAnimationFrame(() => {
+                          searchInputRef.current?.focus();
+                        });
                       }}
                       className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs"
                     >
@@ -269,6 +315,7 @@ export default function ProductCombobox({
                             {product.productName ?? product.name}
                           </p>
                           <p className="truncate text-[11px] text-muted-foreground">
+                            {code ? `${code} · ` : ""}
                             {Number(
                               product?.[priceField] ?? product?.sellPrice ?? 0
                             ).toLocaleString()}{" "}

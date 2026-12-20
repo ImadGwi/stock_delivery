@@ -46,6 +46,7 @@ export function getCustomerSchema(isEdit = false) {
 
 const baseProductFields = {
   productName: z.string().trim().min(1, "productNameRequired"),
+  barCode: z.string().trim().min(1, "barCodeRequired"),
   sellPrice: z.preprocess(
     (value) => (value === "" || value === null || value === undefined ? NaN : Number(value)),
     z

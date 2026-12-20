@@ -62,6 +62,7 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
   const buyPrice = product?.buyPrice;
   const quantity = product?.quantity ?? product?.stock;
   const selledQuantity = product?.selledQuantity ?? 0;
+  const barCode = product?.barCode ?? "--";
   const createdAt = product?.createdAt;
   const updatedAt = product?.updatedAt;
   const rawImage = product?.imageUrl ?? product?.image_url;
@@ -141,7 +142,14 @@ export default function ProductDetail({ productId, basePath, isAdmin = false }) 
               </div>
               <div className="min-w-0">
                 <h2 className="text-xl font-bold text-foreground">{productName}</h2>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">{idValue}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <p className="font-mono text-xs text-muted-foreground">{idValue}</p>
+                  {barCode && (
+                    <span className="rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-secondary">
+                      {barCode}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 

@@ -17,6 +17,7 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
   const buyPrice = product?.buyPrice;
   const quantity = product?.quantity;
   const selledQuantity = product?.selledQuantity;
+  const barCode = product?.barCode ?? "--";
   const rawImage = product?.image_url ?? product?.imageUrl;
   const imageSrc = validateImageUrl(rawImage)
     ? rawImage.trim()
@@ -74,9 +75,16 @@ export default function ProductCard({ product, basePath, isAdmin = false, onDele
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-base font-bold text-foreground">{name}</h2>
-          {productId && (
-            <p className="mt-0.5 font-mono text-xs text-muted-foreground">{productId}</p>
-          )}
+          <div className="mt-0.5 flex flex-wrap items-center gap-2">
+            {productId && (
+              <p className="font-mono text-xs text-muted-foreground">{productId}</p>
+            )}
+            {barCode && (
+              <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-secondary">
+                {barCode}
+              </span>
+            )}
+          </div>
         </div>
 
         <div

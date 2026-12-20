@@ -47,6 +47,7 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
     resolver: zodResolver(getProductSchema(isEdit)),
     defaultValues: {
       productName: "",
+      barCode: "",
       sellPrice: "",
       buyPrice: "",
       quantity: "",
@@ -73,6 +74,7 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
 
         reset({
           productName: product?.productName ?? product?.name ?? "",
+          barCode: product?.barCode ?? product?.barcode ?? "",
           sellPrice: product?.sellPrice ?? product?.price ?? "",
           buyPrice: product?.buyPrice ?? "",
           quantity: product?.quantity ?? product?.stock ?? "",
@@ -134,6 +136,7 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
             // Always send the whole product info in the body
             const payload = {
               productName: values.productName.trim(),
+              barCode: values.barCode.trim().toUpperCase(),
               sellPrice: Number(values.sellPrice),
               buyPrice: Number(values.buyPrice),
               quantity: Number(values.quantity),
@@ -284,6 +287,21 @@ export default function ProductForm({ productId, basePath, isAdmin = false }) {
                   {...register("productName")}
                 />
                 {renderFieldError("productName")}
+              </div>
+
+              <div>
+                <label htmlFor="product-barcode" className={LABEL_CLASS}>
+                  {t("form.barCodeLabel")}
+                </label>
+                <input
+                  id="product-barcode"
+                  type="text"
+                  placeholder={t("form.barCodePlaceholder")}
+                  disabled={isSubmitting}
+                  className={`${INPUT_CLASS} uppercase`}
+                  {...register("barCode")}
+                />
+                {renderFieldError("barCode")}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

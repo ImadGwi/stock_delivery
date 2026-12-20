@@ -12,6 +12,20 @@ import {
   Image,
 } from "@react-pdf/renderer";
 import axios from "axios";
+import { EUserRole } from "@/lib/api/enums";
+
+function getRoleFromToken(token) {
+  if (!token || typeof token !== "string") return null;
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64));
+    return payload?.role ? String(payload.role).toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
 
 const headerLogoPath = path.join(process.cwd(), "public", "pdf_header.jpg");
 let headerLogoSrc = null;
@@ -169,10 +183,11 @@ const styles = StyleSheet.create({
     color: COLORS.foreground,
   },
   colIndex: { width: 24 },
-  colProduct: { flex: 3.2, paddingRight: 8 },
-  colQty: { flex: 0.9, textAlign: "right" },
-  colPrice: { flex: 1.6, textAlign: "right" },
-  colTotal: { flex: 1.7, textAlign: "right" },
+  colBarcode: { flex: 1.5, paddingRight: 8 },
+  colProduct: { flex: 2.5, paddingRight: 8 },
+  colQty: { flex: 0.8, textAlign: "right" },
+  colPrice: { flex: 1.5, textAlign: "right" },
+  colTotal: { flex: 1.6, textAlign: "right" },
 
   /* Summary */
   summaryWrapper: {
@@ -315,6 +330,7 @@ function InvoicePDF({ invoice }) {
           <View>
             <View style={styles.tableHeader} fixed>
               <Text style={[styles.th, styles.colIndex]}>#</Text>
+              <Text style={[styles.th, styles.colBarcode]}>Code-barres</Text>
               <Text style={[styles.th, styles.colProduct]}>Produit</Text>
               <Text style={[styles.th, styles.colQty]}>Qté</Text>
               <Text style={[styles.th, styles.colPrice]}>Prix unit.</Text>
@@ -325,6 +341,10 @@ function InvoicePDF({ invoice }) {
               const qty = Number(item?.quantity) || 0;
               const unitPrice = Number(item?.unitPrice ?? item?.sellPrice) || 0;
               const lineTotal = qty * unitPrice;
+              const barCode =
+                item?.barCode ??
+                item?.product?.barCode ??
+                "—";
 
               return (
                 <View
@@ -334,6 +354,9 @@ function InvoicePDF({ invoice }) {
                 >
                   <Text style={[styles.tdMuted, styles.colIndex]}>
                     {idx + 1}
+                  </Text>
+                  <Text style={[styles.tdMuted, styles.colBarcode]}>
+                    {String(barCode)}
                   </Text>
                   <Text style={[styles.td, styles.colProduct]}>
                     {item?.productName ??
@@ -394,13 +417,21 @@ function InvoicePDF({ invoice }) {
 }
 
 export async function GET(req, { params }) {
+  const cookieToken = req.cookies.get("token")?.value;
+  const headerToken = req.headers
+    .get("authorization")
+    ?.replace(/^Bearer\s+/i, "")
+    .trim();
+  const rawToken = cookieToken || headerToken || null;
+  const role = getRoleFromToken(rawToken);
+
   try {
     const { id } = await params;
 
     // TODO: Restrict PDF access so each user/customer can only read their own invoices.
-    const token = req.cookies.get("token")?.value;
     const authHeader =
-      req.headers.get("authorization") || (token ? `Bearer ${token}` : undefined);
+      req.headers.get("authorization") ||
+      (cookieToken ? `Bearer ${cookieToken}` : undefined);
 
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
     const { data } = await axios.get(
@@ -428,7 +459,7 @@ export async function GET(req, { params }) {
     });
   } catch (error) {
     const status = error?.response?.status || 500;
-    if (status === 403) {
+    if (status === 403 && role === EUserRole.CUSTOMER) {
       const html = `<!doctype html>
 <html lang="fr">
 <head>
@@ -458,7 +489,12 @@ export async function GET(req, { params }) {
     }
 
     return NextResponse.json(
-      { message: error?.response?.data?.message || "Failed to generate invoice PDF" },
+      {
+        message:
+          error?.response?.data?.detail ||
+          error?.response?.data?.message ||
+          "Failed to generate invoice PDF",
+      },
       { status }
     );
   }
