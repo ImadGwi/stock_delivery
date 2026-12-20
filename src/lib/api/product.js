@@ -3,7 +3,7 @@ import { CLIENT_CACHE_TTL_MS } from "@/lib/helper";
 
 const PRODUCTS_ENDPOINT = "/api/products";
 // Placeholder upload endpoint — will be changed later
-const PRODUCT_IMAGE_UPLOAD_ENDPOINT = "/product/image";
+const PRODUCT_IMAGE_UPLOAD_ENDPOINT = "/api/products/upload-image";
 
 let allProductsCache = null;
 let allProductsCacheAt = 0;

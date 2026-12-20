@@ -12,7 +12,7 @@ import {
   Image,
 } from "@react-pdf/renderer";
 import axios from "axios";
-import { EUserRole } from "@/lib/api/enums";
+import { EUserRole } from "@/lib/enums";
 
 function getRoleFromToken(token) {
   if (!token || typeof token !== "string") return null;
