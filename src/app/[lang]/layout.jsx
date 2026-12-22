@@ -21,6 +21,22 @@ const cairo = Cairo({
 export const metadata = {
   title: "Robesi Delivery",
   description: "Application multilingue de gestion de stock et livraison",
+  icons: {
+    icon: [{ url: "/logo.webp", type: "image/webp" }],
+    shortcut: "/logo.webp",
+    apple: "/logo.webp",
+  },
+  openGraph: {
+    title: "Robesi Delivery",
+    description: "Application multilingue de gestion de stock et livraison",
+    images: [{ url: "/logo.webp", alt: "Robesi Delivery" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "Robesi Delivery",
+    description: "Application multilingue de gestion de stock et livraison",
+    images: ["/logo.webp"],
+  },
 };
 
 export function generateStaticParams() {
