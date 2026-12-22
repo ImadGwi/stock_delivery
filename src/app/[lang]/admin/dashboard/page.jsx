@@ -29,7 +29,7 @@ export default async function AdminDashboardPage() {
         />
       </div>
 
-      <LowStockAlertCard />
+      {/* <LowStockAlertCard /> */}
     </main>
   );
 }
