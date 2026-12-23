@@ -28,6 +28,7 @@ export default function ProductCombobox({
   const tProd = useTranslations("products");
 
   const searchInputRef = useRef(null);
+  const lastAutoSelectAtRef = useRef(0);
   const [open, setOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -92,6 +93,7 @@ export default function ProductCombobox({
       );
 
       if (exactMatches.length === 1) {
+        lastAutoSelectAtRef.current = Date.now();
         onChange?.(exactMatches[0]);
         setSearch("");
         requestAnimationFrame(() => {
@@ -101,6 +103,35 @@ export default function ProductCombobox({
       }
     }
     setSearch(nextValue);
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key !== "Enter") return;
+    const code = search.trim().toUpperCase();
+    const justAutoSelected = Date.now() - lastAutoSelectAtRef.current < 400;
+
+    if (justAutoSelected || !code) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+
+    const exactMatches = products.filter(
+      (p) =>
+        String(p?.barCode ?? p?.barcode ?? "")
+          .trim()
+          .toUpperCase() === code
+    );
+    if (exactMatches.length === 1) {
+      e.preventDefault();
+      e.stopPropagation();
+      lastAutoSelectAtRef.current = Date.now();
+      onChange?.(exactMatches[0]);
+      setSearch("");
+      requestAnimationFrame(() => {
+        searchInputRef.current?.focus();
+      });
+    }
   };
 
   const openQuickAddForm = () => {
@@ -257,6 +288,7 @@ export default function ProductCombobox({
               ref={searchInputRef}
               value={search}
               onValueChange={handleSearchChange}
+              onKeyDown={handleSearchKeyDown}
               placeholder={tCombo("searchProduct")}
             />
             <CommandList className="max-h-60 overflow-y-auto p-1">
@@ -291,6 +323,9 @@ export default function ProductCombobox({
                       key={id}
                       value={String(id)}
                       onSelect={() => {
+                        if (Date.now() - lastAutoSelectAtRef.current < 300) {
+                          return;
+                        }
                         onChange?.(product);
                         setSearch("");
                         requestAnimationFrame(() => {

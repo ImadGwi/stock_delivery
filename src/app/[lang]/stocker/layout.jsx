@@ -6,7 +6,7 @@ const STOCKER_NAV_ITEMS = [
   { labelKey: "invoices", route: "/stocker/invoices", icon: "FileText" },
   { labelKey: "stock", route: "/stocker/stock", icon: "Boxes" },
   { labelKey: "products", route: "/stocker/products", icon: "Package" },
-  { labelKey: "customers", route: "/stocker/customers", icon: "Users" },
+  { labelKey: "deliveryCompanies", route: "/stocker/delivery-companies", icon: "Truck" },
 ];
 
 export default function StockerLayout({ children }) {

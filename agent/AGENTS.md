@@ -10,6 +10,8 @@
 > - [dash_api.md](./dash_api.md) — Admin & Stocker dashboard endpoints and schemas.
 > - [customer_dash_api.md](./customer_dash_api.md) — Customer dashboard endpoints and schemas.
 > - [sortBy_api.md](./sortBy_api.md) — `sortby` query parameter specification for list endpoints.
+> - [visit1_api.md](./visit1_api.md) — Delivery companies, invoice `isPaid`/`publicId`, public PDF lookup, and customer route removal.
+> - [visit2_api.md](./visit2_api.md) — Unpaid invoices PDF, QR code lookup, and delivery company filtering.
 > - [toast.md](./toast.md) — Sonner toast loading/dismiss/success/error pattern.
 
 ## 1. Reuse Shared Components

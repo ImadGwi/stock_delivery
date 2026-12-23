@@ -12,7 +12,7 @@ export async function getInvoices(params = {}) {
 }
 
 /**
- * Fetches a single invoice by id.
+ * Fetches a single invoice by internal id.
  */
 export async function getInvoice(invoiceId) {
   const { data } = await request.get(`${INVOICES_ENDPOINT}/${invoiceId}`);
@@ -28,7 +28,7 @@ export async function createInvoice(payload) {
 }
 
 /**
- * Updates an existing invoice.
+ * Updates an existing invoice by internal id.
  */
 export async function updateInvoice(invoiceId, payload) {
   const { data } = await request.put(`${INVOICES_ENDPOINT}/${invoiceId}`, payload);
@@ -36,7 +36,15 @@ export async function updateInvoice(invoiceId, payload) {
 }
 
 /**
- * Deletes an invoice.
+ * Marks an unpaid invoice as paid.
+ */
+export async function markInvoicePaid(invoiceId) {
+  const { data } = await request.patch(`${INVOICES_ENDPOINT}/${invoiceId}/pay`);
+  return data;
+}
+
+/**
+ * Deletes an invoice by internal id.
  */
 export async function deleteInvoice(invoiceId) {
   const { data } = await request.delete(`${INVOICES_ENDPOINT}/${invoiceId}`);
@@ -44,9 +52,22 @@ export async function deleteInvoice(invoiceId) {
 }
 
 /**
- * Returns the PDF URL for a given invoice id and opens it in a new tab.
+ * Opens the public PDF URL for a given invoice publicId in a new tab.
+ * Handles special characters like "-".
  */
-export function openInvoicePdf(invoiceId) {
-  if (invoiceId === null || invoiceId === undefined) return;
-  openInNewTab(`/apis/pdf/invoice/${encodeURIComponent(String(invoiceId))}`);
+export function openInvoicePdf(publicId) {
+  if (publicId === null || publicId === undefined || String(publicId).trim() === "") {
+    return;
+  }
+  openInNewTab(`/apis/pdf/invoice/${encodeURIComponent(String(publicId).trim())}`);
+}
+
+/**
+ * Opens the unpaid invoices PDF (admin & stocker only), optionally filtered by deliveryCompanyId.
+ */
+export function openUnpaidInvoicesPdf(deliveryCompanyId = null) {
+  const query = deliveryCompanyId
+    ? `?deliveryCompanyId=${encodeURIComponent(String(deliveryCompanyId))}`
+    : "";
+  openInNewTab(`/apis/pdf/invoices/unpaid${query}`);
 }

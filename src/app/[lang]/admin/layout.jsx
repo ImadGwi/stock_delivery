@@ -6,7 +6,7 @@ const ADMIN_NAV_ITEMS = [
   { labelKey: "invoices", route: "/admin/invoices", icon: "FileText" },
   { labelKey: "stock", route: "/admin/stock", icon: "Boxes" },
   { labelKey: "products", route: "/admin/products", icon: "Package" },
-  { labelKey: "customers", route: "/admin/customers", icon: "Users" },
+  { labelKey: "deliveryCompanies", route: "/admin/delivery-companies", icon: "Truck" },
 ];
 
 export default function AdminLayout({ children }) {

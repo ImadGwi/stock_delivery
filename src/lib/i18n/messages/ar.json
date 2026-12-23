@@ -34,6 +34,13 @@
       "denim": "سراويل وجينز",
       "outerwear": "سترات ومعاطف",
       "knitwear": "كنزات وصوف"
+    },
+    "invoiceLookup": {
+      "title": "عرض فاتورتك بصيغة PDF",
+      "subtitle": "أدخل المعرف العام للفاتورة لفتحها مباشرة.",
+      "placeholder": "مثال: INV-2026-0001",
+      "button": "فتح PDF",
+      "required": "يرجى إدخال معرف الفاتورة."
     }
   },
   "login": {
@@ -70,6 +77,7 @@
     "stock": "المخزون",
     "products": "المنتجات",
     "deliveries": "التوصيلات",
+    "deliveryCompanies": "شركات التوصيل",
     "customers": "العملاء",
     "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
@@ -250,6 +258,20 @@
     "editConfirmTitle": "تعديل الفاتورة",
     "editConfirmDescription": "هل تريد حفظ التعديلات على هذه الفاتورة؟",
     "customerLabel": "العميل",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "اسم العميل",
+    "locationLabel": "الولاية / الموقع",
+    "locationPlaceholder": "مثال: الجزائر، وهران…",
+    "phoneLabel": "الهاتف",
+    "phonePlaceholder": "0550123456",
+    "deliveryCompanyLabel": "شركة التوصيل",
+    "selectDeliveryCompany": "اختر شركة توصيل (اختياري)",
+    "noDeliveryCompany": "بدون شركة توصيل",
+    "paid": "مدفوعة",
+    "unpaid": "غير مدفوعة",
+    "markAsPaid": "تحديد كمدفوعة",
+    "markAsPaidTitle": "تحديد الفاتورة كمدفوعة",
+    "markAsPaidDescription": "هل تؤكد أنه تم دفع هذه الفاتورة؟",
     "productLabel": "المنتج",
     "quantityLabel": "الكمية",
     "unitPriceLabel": "سعر البيع",
@@ -266,6 +288,7 @@
     "updateDeadline": "قابل للتعديل حتى",
     "edit": "تعديل",
     "viewPdf": "عرض PDF",
+    "unpaidPdf": "PDF غير المدفوعة",
     "delete": "حذف",
     "deleteTitle": "حذف الفاتورة",
     "deleteDescription": "هل أنت متأكد أنك تريد حذف هذه الفاتورة؟ لا يمكن التراجع عن هذا الإجراء.",
@@ -275,13 +298,19 @@
       "creating": "جاري إنشاء الفاتورة…",
       "updating": "جاري تحديث الفاتورة…",
       "deleting": "جاري حذف الفاتورة…",
+      "markingPaid": "جاري تحديث حالة الدفع…",
       "createSuccess": "تم إنشاء الفاتورة بنجاح.",
       "updateSuccess": "تم تحديث الفاتورة بنجاح.",
       "deleteSuccess": "تم حذف الفاتورة بنجاح.",
+      "markPaidSuccess": "تم تحديد الفاتورة كمدفوعة.",
       "errorFallback": "حدث خطأ غير متوقع."
     },
     "errors": {
       "customerRequired": "يرجى اختيار عميل.",
+      "nameRequired": "الاسم مطلوب.",
+      "locationRequired": "الولاية / الموقع مطلوب.",
+      "phoneRequired": "رقم الهاتف مطلوب.",
+      "invalidPhone": "يجب أن يبدأ رقم الهاتف بـ 05 أو 06 أو 07 متبوعاً بـ 8 أرقام.",
       "itemsRequired": "أضف منتجاً واحداً على الأقل إلى الفاتورة.",
       "invalidQuantity": "يجب أن تكون الكمية عدداً صحيحاً أكبر من 0.",
       "exceedsStock": "لا يمكن أن تتجاوز الكمية المخزون المتاح ({max}).",
@@ -418,5 +447,32 @@
     "sellPrice": "سعر البيع",
     "buyPrice": "سعر الشراء",
     "quantity": "الكمية"
+  },
+  "deliveryCompanies": {
+    "title": "شركات التوصيل",
+    "addTitle": "إضافة شركة",
+    "editTitle": "تعديل الشركة",
+    "nameLabel": "اسم الشركة",
+    "namePlaceholder": "مثال: ياليدين، ZR Express…",
+    "add": "إضافة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleteTitle": "حذف الشركة",
+    "deleteDescription": "هل أنت متأكد أنك تريد حذف شركة التوصيل هذه؟",
+    "loading": "جاري تحميل الشركات…",
+    "empty": "لا توجد شركات توصيل مسجلة.",
+    "id": "المعرف",
+    "nameRequired": "اسم الشركة مطلوب.",
+    "toast": {
+      "creating": "جاري الإضافة…",
+      "updating": "جاري التحديث…",
+      "deleting": "جاري الحذف…",
+      "createSuccess": "تمت إضافة الشركة.",
+      "updateSuccess": "تم تحديث الشركة.",
+      "deleteSuccess": "تم حذف الشركة.",
+      "errorFallback": "حدث خطأ غير متوقع."
+    }
   }
 }

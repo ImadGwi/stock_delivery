@@ -6,12 +6,15 @@ import { Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/lib/i18n/navigation";
 import ConfirmButton from "@/components/custom/shared/ConfirmButton";
-import CustomerCombobox from "@/components/custom/feature/customer/CustomerCombobox";
 import ProductCombobox from "@/components/custom/feature/product/ProductCombobox";
+import DeliveryCompanySelect from "@/components/custom/feature/deliveryCompany/DeliveryCompanySelect";
 import { getInvoice, updateInvoice } from "@/lib/api/invoice";
 import { getAllProducts } from "@/lib/api/product";
 import { computeInvoiceStats } from "@/lib/helper";
 import { invoiceSchema } from "@/lib/schema";
+
+const INPUT_CLASS =
+  "w-full rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:bg-surface placeholder:text-muted-foreground disabled:opacity-60";
 
 const LABEL_CLASS =
   "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground";
@@ -21,11 +24,14 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [customerId, setCustomerId] = useState("");
-  const [customerName, setCustomerName] = useState("");
+  const [publicId, setPublicId] = useState("");
+  const [name, setName] = useState("");
+  const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
+  const [deliveryCompanyId, setDeliveryCompanyId] = useState(null);
+  const [isPaid, setIsPaid] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState("");
   const [items, setItems] = useState([]);
-  const [updateDeadline, setUpdateDeadline] = useState(null);
   const [createdAt, setCreatedAt] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -45,8 +51,14 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
           ? allProdRes
           : allProdRes?.products ?? allProdRes?.items ?? allProdRes?.data ?? [];
 
-        setCustomerId(String(inv?.customerId ?? ""));
-        setCustomerName(inv?.customerName ?? "");
+        setPublicId(inv?.publicId ?? inv?.public_id ?? String(inv?.id ?? invoiceId));
+        setName(inv?.name ?? inv?.customerName ?? "");
+        setLocation(inv?.location ?? inv?.wilaya ?? "");
+        setPhone(inv?.phone ?? "");
+        setDeliveryCompanyId(
+          inv?.deliveryCompanyId ?? inv?.delivery_company_id ?? null
+        );
+        setIsPaid(Boolean(inv?.isPaid));
         setItems(
           Array.isArray(inv?.items)
             ? inv.items.map((it) => {
@@ -57,6 +69,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
                 return {
                   productId: it.productId,
                   productName: it.productName ?? matched?.productName ?? "",
+                  barCode: it.barCode ?? it.barcode ?? matched?.barCode ?? "",
                   quantity: Number(it.quantity ?? 1),
                   maxQuantity: stockQty,
                   unitPrice: Number(it.unitPrice ?? it.sellPrice ?? 0),
@@ -64,7 +77,6 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
               })
             : []
         );
-        setUpdateDeadline(inv?.updateDeadline ?? null);
         setCreatedAt(inv?.createdAt ?? null);
       } catch (err) {
         if (!active) return;
@@ -81,11 +93,6 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
 
   const stats = useMemo(() => computeInvoiceStats(items), [items]);
 
-  const handleSelectCustomer = (customer) => {
-    setCustomerId(String(customer?.customerId ?? customer?.id ?? ""));
-    setCustomerName(customer?.name ?? "");
-  };
-
   const handleSelectProduct = (product) => {
     const prodId = product?.id ?? product?.productId;
     if (!prodId) return;
@@ -93,6 +100,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
 
     const sellPrice = Number(product?.sellPrice ?? product?.price ?? 0);
     const productName = product?.productName ?? product?.name ?? "";
+    const barCode = product?.barCode ?? product?.barcode ?? "";
     const maxQuantity = Number(product?.quantity ?? 0);
 
     if (maxQuantity <= 0) {
@@ -121,6 +129,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
         {
           productId: prodId,
           productName,
+          barCode,
           quantity: 1,
           maxQuantity,
           unitPrice: sellPrice,
@@ -133,11 +142,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
     const target = items.find((it) => String(it.productId) === String(productId));
     const maxQty = target?.maxQuantity;
     let parsed = rawValue === "" ? "" : Math.max(0, parseInt(rawValue, 10) || 0);
-    if (
-      parsed !== "" &&
-      Number.isFinite(maxQty) &&
-      parsed > maxQty
-    ) {
+    if (parsed !== "" && Number.isFinite(maxQty) && parsed > maxQty) {
       toast.warning(t("errors.exceedsStock", { max: maxQty }));
       parsed = maxQty;
     }
@@ -157,21 +162,35 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
   };
 
   const handleConfirmedUpdate = async () => {
-    const parsed = invoiceSchema.safeParse({ customerId, items });
+    const parsed = invoiceSchema.safeParse({
+      name,
+      location,
+      phone,
+      deliveryCompanyId,
+      items,
+    });
     if (!parsed.success) {
       const firstErr = parsed.error.issues[0]?.message || "itemsRequired";
-      const key = firstErr.includes("customer")
-        ? "errors.customerRequired"
-        : firstErr.includes("Quantity")
-          ? "errors.invalidQuantity"
-          : "errors.itemsRequired";
-      const msg = t(key);
+      const knownKey = [
+        "nameRequired",
+        "locationRequired",
+        "phoneRequired",
+        "invalidPhone",
+        "invalidQuantity",
+        "itemsRequired",
+      ].includes(firstErr)
+        ? `errors.${firstErr}`
+        : "errors.itemsRequired";
+      const msg = t(knownKey);
       toast.error(msg);
       throw new Error(msg);
     }
 
     const payload = {
-      customerId: parsed.data.customerId,
+      name: parsed.data.name,
+      location: parsed.data.location,
+      phone: parsed.data.phone,
+      deliveryCompanyId: parsed.data.deliveryCompanyId ?? null,
       items: parsed.data.items.map((it) => ({
         productId: it.productId,
         quantity: Number(it.quantity),
@@ -185,11 +204,14 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
       const res = await updateInvoice(invoiceId, payload);
       const updated = res?.invoice ?? res?.data ?? {
         id: invoiceId,
-        customerId: payload.customerId,
-        customerName: customerName || t("unknownCustomer"),
+        publicId,
+        name: payload.name,
+        location: payload.location,
+        phone: payload.phone,
+        deliveryCompanyId: payload.deliveryCompanyId,
+        isPaid,
         items,
         totalPrice: stats.totalPrice,
-        updateDeadline,
         createdAt,
       };
 
@@ -199,7 +221,10 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
     } catch (err) {
       toast.dismiss(toastId);
       const message =
-        err?.response?.data?.message || err?.message || t("toast.errorFallback");
+        err?.response?.data?.detail ||
+        err?.response?.data?.message ||
+        err?.message ||
+        t("toast.errorFallback");
       toast.error(message);
       throw new Error(message);
     } finally {
@@ -213,7 +238,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-bold text-foreground">{t("editTitle")}</h2>
           <span className="rounded-lg bg-surface-muted px-2.5 py-1 font-mono text-xs font-semibold text-muted-foreground">
-            #{invoiceId}
+            {publicId || invoiceId}
           </span>
         </div>
 
@@ -234,21 +259,72 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <label className={LABEL_CLASS}>{t("customerLabel")}</label>
-              <CustomerCombobox
-                value={customerId}
-                onChange={handleSelectCustomer}
+              <label htmlFor="invoice-edit-name" className={LABEL_CLASS}>
+                {t("nameLabel")}
+              </label>
+              <input
+                id="invoice-edit-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("namePlaceholder")}
                 disabled={submitting}
+                className={INPUT_CLASS}
               />
             </div>
 
+            <div>
+              <label htmlFor="invoice-edit-location" className={LABEL_CLASS}>
+                {t("locationLabel")}
+              </label>
+              <input
+                id="invoice-edit-location"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder={t("locationPlaceholder")}
+                disabled={submitting}
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="invoice-edit-phone" className={LABEL_CLASS}>
+                {t("phoneLabel")}
+              </label>
+              <input
+                id="invoice-edit-phone"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={phone}
+                onChange={(e) =>
+                  setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                }
+                placeholder={t("phonePlaceholder")}
+                disabled={submitting}
+                className={INPUT_CLASS}
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className={LABEL_CLASS}>{t("productLabel")}</label>
               <ProductCombobox
                 value={selectedProductId}
                 onChange={handleSelectProduct}
+                disabled={submitting}
+              />
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS}>{t("deliveryCompanyLabel")}</label>
+              <DeliveryCompanySelect
+                value={deliveryCompanyId}
+                onChange={setDeliveryCompanyId}
                 disabled={submitting}
               />
             </div>

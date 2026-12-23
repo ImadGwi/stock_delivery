@@ -97,3 +97,25 @@ export const DASHBOARD_PERIODS = Object.freeze([
   "12m",
   "all",
 ]);
+
+/**
+ * Payment status enum with semantic theme badge classes (no hardcoded colors).
+ */
+export const EPaymentStatus = Object.freeze({
+  PAID: {
+    value: true,
+    key: "paid",
+    badgeClass: "bg-success/15 text-success border-success/30",
+    dotClass: "bg-success",
+  },
+  UNPAID: {
+    value: false,
+    key: "unpaid",
+    badgeClass: "bg-danger-surface text-danger border-danger/30",
+    dotClass: "bg-danger",
+  },
+});
+
+export function getPaymentStatus(isPaid) {
+  return isPaid ? EPaymentStatus.PAID : EPaymentStatus.UNPAID;
+}

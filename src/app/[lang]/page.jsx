@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import {
   BarChart3,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
 import LanguageSwitcher from "@/components/custom/shared/LanguageSwitcher";
+import PublicInvoiceLookup from "@/components/custom/feature/invoice/PublicInvoiceLookup";
 
 const HERO_WAREHOUSE_IMAGE =
   "https://i0.wp.com/globalpublishers.co.tz/wp-content/uploads/2018/01/Medical_Stores_Department_warehouse-1.jpg?fit=1400%2C933&ssl=1";
@@ -119,6 +121,11 @@ export default async function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* Public Invoice PDF Lookup */}
+        <Suspense fallback={null}>
+          <PublicInvoiceLookup />
+        </Suspense>
 
         {/* Clothing Categories */}
         <section className="space-y-4">

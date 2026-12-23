@@ -254,9 +254,49 @@ const styles = StyleSheet.create({
     fontFamily: "Helvetica-Bold",
     color: COLORS.foreground,
   },
+  paidBadge: {
+    marginTop: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    alignSelf: "flex-end",
+  },
+  paidBadgeText: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    textTransform: "uppercase",
+  },
+  qrSection: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 18,
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+  },
+  qrImage: {
+    width: 64,
+    height: 64,
+    marginRight: 12,
+  },
+  qrInfo: {
+    flex: 1,
+  },
+  qrTitle: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    color: COLORS.foreground,
+    marginBottom: 3,
+  },
+  qrUrl: {
+    fontSize: 7.5,
+    color: COLORS.mutedForeground,
+  },
 });
 
-function InvoicePDF({ invoice }) {
+function InvoicePDF({ invoice, lookupUrl = "" }) {
   const items = Array.isArray(invoice?.items) ? invoice.items : [];
   const totalQuantity = items.reduce(
     (sum, it) => sum + (Number(it?.quantity) || 0),
@@ -268,27 +308,40 @@ function InvoicePDF({ invoice }) {
       (sum, it) =>
         sum +
         (Number(it?.quantity) || 0) *
-          (Number(it?.unitPrice ?? it?.sellPrice) || 0),
+        (Number(it?.unitPrice ?? it?.sellPrice) || 0),
       0
     );
 
   const createdAt = invoice?.createdAt
     ? new Date(invoice.createdAt).toLocaleString("fr-FR", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : "—";
 
   const customer =
+    invoice?.name ??
     invoice?.customerName ??
     invoice?.customer?.name ??
-    String(invoice?.customerId ?? "—");
+    "—";
+  // Keep internal id strictly private — display publicId only
+  const publicId = invoice?.publicId ?? invoice?.public_id ?? "—";
+  const location = invoice?.location ?? invoice?.wilaya ?? null;
+  const phone = invoice?.phone ?? null;
+  const deliveryCompanyName =
+    invoice?.deliveryCompanyName ?? invoice?.deliveryCompany?.name ?? null;
+  const isPaid = Boolean(invoice?.isPaid);
+  const qrSrc = lookupUrl
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+      lookupUrl
+    )}`
+    : null;
 
   return (
-    <Document title={`Facture #${invoice?.id ?? ""}`} author="Robesi Delivery">
+    <Document title={`Facture ${publicId}`} author="Robesi Delivery">
       <Page size="A4" style={styles.page}>
         {/* <View style={styles.topBar} fixed>
           <View style={styles.topBarPrimary} />
@@ -307,8 +360,23 @@ function InvoicePDF({ invoice }) {
             <View style={styles.headerRight}>
               <Text style={styles.docType}>FACTURE</Text>
               <Text style={styles.docNumber}>
-                N° {String(invoice?.id ?? "")}
+                N° {publicId}
               </Text>
+              <View
+                style={[
+                  styles.paidBadge,
+                  { backgroundColor: isPaid ? "#dcfce7" : "#fef2f2" },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.paidBadgeText,
+                    { color: isPaid ? "#16a34a" : "#dc2626" },
+                  ]}
+                >
+                  {isPaid ? "PAYÉE" : "NON PAYÉE"}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -319,6 +387,11 @@ function InvoicePDF({ invoice }) {
             <View style={styles.infoBlock}>
               <Text style={styles.infoLabel}>Facturé à</Text>
               <Text style={styles.customerName}>{customer}</Text>
+              {location && <Text style={styles.infoValue}>{location}</Text>}
+              {phone && <Text style={styles.infoValue}>{phone}</Text>}
+              {deliveryCompanyName && (
+                <Text style={styles.infoValue}>Livraison: {deliveryCompanyName}</Text>
+              )}
             </View>
             <View style={styles.infoBlockRight}>
               <Text style={styles.infoLabel}>Date d&apos;émission</Text>
@@ -394,6 +467,18 @@ function InvoicePDF({ invoice }) {
               </View>
             </View>
           </View>
+
+          {/* QR Code & Public Verification URL */}
+          {qrSrc && (
+            <View style={styles.qrSection} wrap={false}>
+              <Image src={qrSrc} style={styles.qrImage} />
+              <View style={styles.qrInfo}>
+                <Text style={styles.qrTitle}>Vérifier cette facture en ligne</Text>
+                {/* Printed URL — can be commented out later if not needed */}
+                {/* <Text style={styles.qrUrl}>{lookupUrl}</Text> */}
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Footer */}
@@ -416,6 +501,50 @@ function InvoicePDF({ invoice }) {
   );
 }
 
+function buildPublicErrorResponse(status) {
+  const messages = {
+    401: {
+      fr: "Vous n'êtes pas autorisé à accéder à cette facture.",
+      ar: "غير مصرح لك بالوصول إلى هذه الفاتورة.",
+    },
+    403: {
+      fr: "Si cette facture existe, elle ne vous appartient pas.",
+      ar: "إذا كانت هذه الفاتورة موجودة، فهي لا تخصك.",
+    },
+    404: {
+      fr: "Facture introuvable. Vérifiez l'identifiant public saisi.",
+      ar: "الفاتورة غير موجودة. يرجى التحقق من المعرف العام المدخل.",
+    },
+  };
+  const msg = messages[status] ?? messages[404];
+  const html = `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${status} - Facture</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #fafaf8; color: #1f1d1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
+    .card { max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e4ddd2; border-radius: 16px; padding: 32px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .code { display: inline-block; background: #f2cc8f; color: #1f1d1a; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .msg-fr { font-size: 16px; font-weight: 600; margin: 0 0 14px; line-height: 1.5; }
+    .msg-ar { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.7; direction: rtl; color: #6b6560; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="code">${status}</span>
+    <p class="msg-fr">${msg.fr}</p>
+    <p class="msg-ar">${msg.ar}</p>
+  </div>
+</body>
+</html>`;
+  return new NextResponse(html, {
+    status,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+}
+
 export async function GET(req, { params }) {
   const cookieToken = req.cookies.get("token")?.value;
   const headerToken = req.headers
@@ -427,15 +556,16 @@ export async function GET(req, { params }) {
 
   try {
     const { id } = await params;
+    const publicIdParam = decodeURIComponent(String(id)).trim();
 
-    // TODO: Restrict PDF access so each user/customer can only read their own invoices.
+    // Public PDF route: works with or without auth token using invoice publicId
     const authHeader =
       req.headers.get("authorization") ||
       (cookieToken ? `Bearer ${cookieToken}` : undefined);
 
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
     const { data } = await axios.get(
-      `${apiBaseUrl}/api/invoices/${encodeURIComponent(id)}`,
+      `${apiBaseUrl}/api/invoices/public/${encodeURIComponent(publicIdParam)}`,
       {
         headers: authHeader ? { Authorization: authHeader } : {},
       }
@@ -443,14 +573,46 @@ export async function GET(req, { params }) {
 
     const invoice = data?.invoice ?? data?.data ?? data;
 
-    const pdfDoc = <InvoicePDF invoice={invoice} />;
+    // Resolve delivery company name if backend only returned deliveryCompanyId
+    const dcId = invoice?.deliveryCompanyId;
+    if (dcId && !invoice?.deliveryCompanyName && !invoice?.deliveryCompany?.name) {
+      try {
+        const dcRes = await axios.get(`${apiBaseUrl}/api/delivery-companies`, {
+          headers: authHeader ? { Authorization: authHeader } : {},
+        });
+        const dcList = Array.isArray(dcRes.data)
+          ? dcRes.data
+          : dcRes.data?.items ?? dcRes.data?.data ?? [];
+        const matched = dcList.find((c) => String(c.id) === String(dcId));
+        if (matched) {
+          invoice.deliveryCompanyName = matched.name;
+        }
+      } catch {
+        // Optional lookup
+      }
+    }
+
+    const origin =
+      req.nextUrl?.origin || process.env.NEXT_PUBLIC_SITE_URL || "";
+    const resolvedPublicId =
+      invoice?.publicId ?? invoice?.public_id ?? publicIdParam;
+    const lookupUrl = origin
+      ? `${origin}/fr?invoiceId=${encodeURIComponent(String(resolvedPublicId))}`
+      : "";
+
+    const pdfDoc = <InvoicePDF invoice={invoice} lookupUrl={lookupUrl} />;
     const pdfStream = await pdf(pdfDoc).toBlob();
     const buffer = await pdfStream.arrayBuffer();
+
+    const safeFileName = String(resolvedPublicId).replace(
+      /[^a-zA-Z0-9_-]/g,
+      "_"
+    );
 
     return new NextResponse(Buffer.from(buffer), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="invoice-${id}.pdf"`,
+        "Content-Disposition": `inline; filename="invoice-${safeFileName}.pdf"`,
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
         Pragma: "no-cache",
         Expires: "0",
@@ -459,33 +621,11 @@ export async function GET(req, { params }) {
     });
   } catch (error) {
     const status = error?.response?.status || 500;
-    if (status === 403 && role === EUserRole.CUSTOMER) {
-      const html = `<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>403 - Accès refusé</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #fafaf8; color: #1f1d1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
-    .card { max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e4ddd2; border-radius: 16px; padding: 32px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    .code { display: inline-block; background: #f2cc8f; color: #1f1d1a; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
-    .msg-fr { font-size: 16px; font-weight: 600; margin: 0 0 14px; line-height: 1.5; }
-    .msg-ar { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.7; direction: rtl; color: #6b6560; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <span class="code">403</span>
-    <p class="msg-fr">Si cette facture existe, elle ne vous appartient pas.</p>
-    <p class="msg-ar">إذا كانت هذه الفاتورة موجودة، فهي لا تخصك.</p>
-  </div>
-</body>
-</html>`;
-      return new NextResponse(html, {
-        status: 403,
-        headers: { "Content-Type": "text/html; charset=utf-8" },
-      });
+    const isStaff = role === EUserRole.ADMIN || role === EUserRole.STOCKER;
+
+    // Always show the bilingual 404 error page on not-found, and 401/403 for non-staff
+    if (status === 404 || ((status === 401 || status === 403) && !isStaff)) {
+      return buildPublicErrorResponse(status);
     }
 
     return NextResponse.json(

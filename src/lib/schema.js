@@ -117,6 +117,29 @@ export const invoiceItemSchema = z.object({
 });
 
 export const invoiceSchema = z.object({
-  customerId: z.string().trim().min(1, "customerRequired"),
+  name: z.string().trim().min(1, "nameRequired"),
+  location: z.string().trim().min(1, "locationRequired"),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "phoneRequired")
+    .refine((value) => PHONE_REGEX.test(value), {
+      message: "invalidPhone",
+    }),
+  deliveryCompanyId: z
+    .preprocess(
+      (value) =>
+        value === "" || value === null || value === undefined
+          ? null
+          : Number(value),
+      z.number().int().positive().nullable()
+    )
+    .optional(),
   items: z.array(invoiceItemSchema).min(1, "itemsRequired"),
+});
+
+/* ──────────────── Delivery Company Schema ──────────────── */
+
+export const deliveryCompanySchema = z.object({
+  name: z.string().trim().min(1, "nameRequired"),
 });
