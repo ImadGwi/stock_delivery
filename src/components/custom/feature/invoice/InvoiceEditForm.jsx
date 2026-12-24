@@ -19,7 +19,12 @@ const INPUT_CLASS =
 const LABEL_CLASS =
   "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground";
 
-export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
+export default function InvoiceEditForm({
+  invoiceId,
+  basePath,
+  deliveryCompanies = null,
+  onUpdated,
+}) {
   const t = useTranslations("invoices");
 
   const [loading, setLoading] = useState(true);
@@ -325,6 +330,7 @@ export default function InvoiceEditForm({ invoiceId, basePath, onUpdated }) {
               <DeliveryCompanySelect
                 value={deliveryCompanyId}
                 onChange={setDeliveryCompanyId}
+                companies={deliveryCompanies}
                 disabled={submitting}
               />
             </div>

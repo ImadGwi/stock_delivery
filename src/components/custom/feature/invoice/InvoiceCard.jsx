@@ -91,14 +91,14 @@ export default function InvoiceCard({
     <article className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-primary/60">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-base font-bold text-foreground">
-              {recipientName}
-            </h3>
+          <h3 className="break-words text-lg font-bold leading-snug text-foreground">
+            {recipientName}
+          </h3>
 
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {publicId && (
               <span
-                className="shrink-0 cursor-pointer rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                className="shrink-0 cursor-pointer rounded-md bg-surface-muted px-2 py-0.5 font-mono text-lg font-semibold text-muted-foreground transition-colors hover:text-foreground"
                 onClick={() => copyToClipboard(publicId, tCommon("copied"))}
                 title={tCommon("copy")}
               >

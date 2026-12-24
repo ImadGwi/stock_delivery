@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { FileDown } from "lucide-react";
 import LinkedPagination from "@/components/custom/shared/LinkedPagination";
 import SortSelect from "@/components/custom/shared/SortSelect";
 import InvoiceCard from "@/components/custom/feature/invoice/InvoiceCard";
 import DeliveryCompanySelect from "@/components/custom/feature/deliveryCompany/DeliveryCompanySelect";
-import { getAllDeliveryCompanies } from "@/lib/api/deliveryCompany";
 import { openUnpaidInvoicesPdf } from "@/lib/api/invoice";
 
 export default function InvoiceList({
@@ -15,11 +14,12 @@ export default function InvoiceList({
   setInvoices,
   basePath,
   storageKey,
+  deliveryCompanies = null,
+  companyNameById = {},
 }) {
   const t = useTranslations("invoices");
   const tSort = useTranslations("sort");
   const [loading, setLoading] = useState(false);
-  const [companies, setCompanies] = useState([]);
   const [filterDeliveryCompanyId, setFilterDeliveryCompanyId] = useState(null);
 
   const baseEndPoint = filterDeliveryCompanyId
@@ -33,33 +33,6 @@ export default function InvoiceList({
     { label: tSort("createdAt"), value: "createdAt" },
     { label: tSort("updatedAt"), value: "updatedAt" },
   ];
-
-  useEffect(() => {
-    let active = true;
-    async function loadCompanies() {
-      try {
-        const list = await getAllDeliveryCompanies();
-        if (!active) return;
-        setCompanies(Array.isArray(list) ? list : []);
-      } catch {
-        // Leave empty if unavailable
-      }
-    }
-    loadCompanies();
-    return () => {
-      active = false;
-    };
-  }, [invoices.length]);
-
-  const companyNameById = useMemo(() => {
-    const map = {};
-    for (const c of companies) {
-      if (c?.id !== undefined && c?.id !== null) {
-        map[String(c.id)] = c.name;
-      }
-    }
-    return map;
-  }, [companies]);
 
   const handleDeleted = (deletedId) => {
     setInvoices((prev) =>
@@ -85,6 +58,7 @@ export default function InvoiceList({
             <DeliveryCompanySelect
               value={filterDeliveryCompanyId}
               onChange={setFilterDeliveryCompanyId}
+              companies={deliveryCompanies}
               className="py-2 text-xs"
             />
           </div>
@@ -116,9 +90,11 @@ export default function InvoiceList({
             const dcId =
               invoice?.deliveryCompanyI;
             const deliveryCompanyName =
-              dcId !== undefined && dcId !== null
+              invoice?.deliveryCompanyName ??
+              invoice?.deliveryCompany?.name ??
+              (dcId !== undefined && dcId !== null
                 ? companyNameById[String(dcId)] ?? null
-                : null;
+                : null);
             return (
               <InvoiceCard
                 key={invoice?.id ?? index}

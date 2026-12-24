@@ -31,7 +31,7 @@ function getRoleFromToken(token) {
   }
 }
 
-const headerLogoPath = path.join(process.cwd(), "public", "pdf_header.jpg");
+const headerLogoPath = path.join(process.cwd(), "public", "pdf_header_com.jpg");
 let headerLogoSrc = null;
 
 try {
@@ -102,16 +102,16 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: COLORS.foreground,
+    backgroundColor: COLORS.primary,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
   },
   th: {
-    fontSize: 8,
+    fontSize: 7.5,
     fontFamily: "Helvetica-Bold",
-    color: COLORS.surface,
+    color: COLORS.primaryForeground,
     textTransform: "uppercase",
   },
   tableRow: {
@@ -129,13 +129,14 @@ const styles = StyleSheet.create({
   td: { fontSize: 8.5, color: COLORS.foreground },
   tdMuted: { fontSize: 8.5, color: COLORS.mutedForeground },
   tdBold: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: COLORS.foreground },
-  colPublicId: { flex: 1.5, paddingRight: 6 },
-  colName: { flex: 1.7, paddingRight: 6 },
-  colPhone: { flex: 1.2, paddingRight: 6 },
-  colLocation: { flex: 1.2, paddingRight: 6 },
-  colDate: { flex: 1.2, paddingRight: 6 },
-  colQty: { flex: 0.7, textAlign: "right", paddingRight: 6 },
-  colTotal: { flex: 1.4, textAlign: "right" },
+  colPublicId: { flex: 1.4, paddingRight: 5 },
+  colName: { flex: 1.5, paddingRight: 5 },
+  colPhone: { flex: 1.1, paddingRight: 5 },
+  colLocation: { flex: 1.1, paddingRight: 5 },
+  colCompany: { flex: 1.3, paddingRight: 5 },
+  colDate: { flex: 1.1, paddingRight: 5 },
+  colQty: { flex: 0.6, textAlign: "right", paddingRight: 5 },
+  colTotal: { flex: 1.3, textAlign: "right" },
   summaryWrapper: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -222,6 +223,7 @@ function UnpaidInvoicesPDF({ invoices, companyName, summary = null }) {
             <Text style={[styles.th, styles.colName]}>Nom</Text>
             <Text style={[styles.th, styles.colPhone]}>Téléphone</Text>
             <Text style={[styles.th, styles.colLocation]}>Wilaya</Text>
+            <Text style={[styles.th, styles.colCompany]}>Livraison</Text>
             <Text style={[styles.th, styles.colDate]}>Date</Text>
             <Text style={[styles.th, styles.colQty]}>Qté</Text>
             <Text style={[styles.th, styles.colTotal]}>Total</Text>
@@ -248,6 +250,9 @@ function UnpaidInvoicesPDF({ invoices, companyName, summary = null }) {
                 </Text>
                 <Text style={[styles.td, styles.colLocation]}>
                   {String(inv?.location ?? inv?.wilaya ?? "—")}
+                </Text>
+                <Text style={[styles.td, styles.colCompany]}>
+                  {String(inv?.deliveryCompanyName ?? "—")}
                 </Text>
                 <Text style={[styles.tdMuted, styles.colDate]}>{createdAt}</Text>
                 <Text style={[styles.td, styles.colQty]}>
@@ -332,13 +337,24 @@ export async function GET(req) {
     const summary =
       data && !Array.isArray(data)
         ? {
-            totalPrice: data.totalPrice ?? data.grandTotal ?? undefined,
-            totalQuantity: data.totalQuantity ?? undefined,
-          }
+          totalPrice: data.totalPrice ?? data.grandTotal ?? undefined,
+          totalQuantity: data.totalQuantity ?? undefined,
+        }
         : null;
 
+    // Resolve delivery company names once for all unpaid invoices
     let companyName = null;
-    if (deliveryCompanyId) {
+    const companyNameById = {};
+    const needsCompanyLookup =
+      Boolean(deliveryCompanyId) ||
+      invoices.some(
+        (inv) =>
+          (inv?.deliveryCompanyId ?? inv?.delivery_company_id) &&
+          !inv?.deliveryCompanyName &&
+          !inv?.deliveryCompany?.name
+      );
+
+    if (needsCompanyLookup) {
       try {
         const dcRes = await axios.get(`${apiBaseUrl}/api/delivery-companies`, {
           headers: authHeader ? { Authorization: authHeader } : {},
@@ -346,18 +362,33 @@ export async function GET(req) {
         const dcList = Array.isArray(dcRes.data)
           ? dcRes.data
           : dcRes.data?.items ?? dcRes.data?.data ?? [];
-        const matched = dcList.find(
-          (c) => String(c.id) === String(deliveryCompanyId)
-        );
-        if (matched) companyName = matched.name;
+        for (const c of dcList) {
+          if (c?.id !== undefined && c?.id !== null) {
+            companyNameById[String(c.id)] = c.name;
+          }
+        }
+        if (deliveryCompanyId) {
+          companyName = companyNameById[String(deliveryCompanyId)] ?? null;
+        }
       } catch {
         // Optional lookup
       }
     }
 
+    const enrichedInvoices = invoices.map((inv) => {
+      const dcId = inv?.deliveryCompanyId ?? inv?.delivery_company_id;
+      const resolvedName =
+        inv?.deliveryCompanyName ??
+        inv?.deliveryCompany?.name ??
+        (dcId !== undefined && dcId !== null
+          ? companyNameById[String(dcId)] ?? null
+          : null);
+      return { ...inv, deliveryCompanyName: resolvedName };
+    });
+
     const pdfDoc = (
       <UnpaidInvoicesPDF
-        invoices={invoices}
+        invoices={enrichedInvoices}
         companyName={companyName}
         summary={summary}
       />

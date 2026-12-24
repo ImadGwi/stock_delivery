@@ -13,20 +13,22 @@ import { getAllDeliveryCompanies } from "@/lib/api/deliveryCompany";
 export default function DeliveryCompanySelect({
   value,
   onChange,
+  companies: providedCompanies = null,
   disabled = false,
   className = "",
 }) {
   const t = useTranslations("invoices");
-  const [companies, setCompanies] = useState([]);
+  const [fetchedCompanies, setFetchedCompanies] = useState([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (Array.isArray(providedCompanies)) return;
     let active = true;
     async function load() {
       try {
         const list = await getAllDeliveryCompanies();
         if (!active) return;
-        setCompanies(Array.isArray(list) ? list : []);
+        setFetchedCompanies(Array.isArray(list) ? list : []);
       } catch {
         // Leave list empty if request fails
       }
@@ -35,7 +37,11 @@ export default function DeliveryCompanySelect({
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, providedCompanies]);
+
+  const companies = Array.isArray(providedCompanies)
+    ? providedCompanies
+    : fetchedCompanies;
 
   const selected =
     companies.find((c) => String(c.id) === String(value ?? "")) ?? null;

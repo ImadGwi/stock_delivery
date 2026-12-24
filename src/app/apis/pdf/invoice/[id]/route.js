@@ -12,6 +12,7 @@ import {
   Image,
 } from "@react-pdf/renderer";
 import axios from "axios";
+import QRCode from "qrcode";
 import { EUserRole } from "@/lib/enums";
 
 function getRoleFromToken(token) {
@@ -27,7 +28,7 @@ function getRoleFromToken(token) {
   }
 }
 
-const headerLogoPath = path.join(process.cwd(), "public", "pdf_header.jpg");
+const headerLogoPath = path.join(process.cwd(), "public", "pdf_header_com.jpg");
 let headerLogoSrc = null;
 
 try {
@@ -122,37 +123,47 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  /* Info row */
+  /* Info row — simple muted cards without borders, "att : value" layout */
   infoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 26,
+    gap: 12,
+    marginBottom: 22,
   },
-  infoBlock: { flex: 1 },
-  infoBlockRight: { flex: 1, alignItems: "flex-end" },
-  infoLabel: {
-    fontSize: 8,
+  infoCard: {
+    flex: 1.4,
+    backgroundColor: COLORS.surfaceMuted,
+    borderRadius: 8,
+    padding: 12,
+    gap: 4,
+  },
+  infoCardRight: {
+    flex: 1,
+    backgroundColor: COLORS.surfaceMuted,
+    borderRadius: 8,
+    padding: 12,
+    gap: 4,
+  },
+  infoLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    fontSize: 9.5,
+  },
+  infoLineLabel: {
+    fontSize: 10,
     fontFamily: "Helvetica-Bold",
     color: COLORS.mutedForeground,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-    marginBottom: 5,
   },
-  customerName: {
-    fontSize: 14,
-    fontFamily: "Helvetica-Bold",
-    color: COLORS.foreground,
-  },
-  infoValue: {
-    fontSize: 11,
+  infoLineValue: {
+    fontSize: 10,
     fontFamily: "Helvetica-Bold",
     color: COLORS.foreground,
   },
 
-  /* Table */
+  /* Table — warm primary (yellow) header matching summary */
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: COLORS.foreground,
+    backgroundColor: COLORS.primary,
     paddingVertical: 9,
     paddingHorizontal: 12,
     borderTopLeftRadius: 6,
@@ -161,7 +172,7 @@ const styles = StyleSheet.create({
   th: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: COLORS.surface,
+    color: COLORS.primaryForeground,
     textTransform: "uppercase",
     letterSpacing: 0.8,
   },
@@ -296,7 +307,7 @@ const styles = StyleSheet.create({
   },
 });
 
-function InvoicePDF({ invoice, lookupUrl = "" }) {
+function InvoicePDF({ invoice, lookupUrl = "", qrSrc = null }) {
   const items = Array.isArray(invoice?.items) ? invoice.items : [];
   const totalQuantity = items.reduce(
     (sum, it) => sum + (Number(it?.quantity) || 0),
@@ -334,14 +345,9 @@ function InvoicePDF({ invoice, lookupUrl = "" }) {
   const deliveryCompanyName =
     invoice?.deliveryCompanyName ?? invoice?.deliveryCompany?.name ?? null;
   const isPaid = Boolean(invoice?.isPaid);
-  const qrSrc = lookupUrl
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
-      lookupUrl
-    )}`
-    : null;
 
   return (
-    <Document title={`Facture ${publicId}`} author="Robesi Delivery">
+    <Document title={`Facture ${publicId}`} author="Atelier Robesi">
       <Page size="A4" style={styles.page}>
         {/* <View style={styles.topBar} fixed>
           <View style={styles.topBarPrimary} />
@@ -354,7 +360,7 @@ function InvoicePDF({ invoice, lookupUrl = "" }) {
             {headerLogoSrc ? (
               <Image src={headerLogoSrc} style={styles.logo} />
             ) : (
-              <Text style={styles.brandFallback}>Robesi Delivery</Text>
+              <Text style={styles.brandFallback}>Atelier Robesi</Text>
             )}
 
             <View style={styles.headerRight}>
@@ -382,20 +388,37 @@ function InvoicePDF({ invoice, lookupUrl = "" }) {
 
           <View style={styles.divider} />
 
-          {/* Info */}
+          {/* Info cards */}
           <View style={styles.infoRow}>
-            <View style={styles.infoBlock}>
-              <Text style={styles.infoLabel}>Facturé à</Text>
-              <Text style={styles.customerName}>{customer}</Text>
-              {location && <Text style={styles.infoValue}>{location}</Text>}
-              {phone && <Text style={styles.infoValue}>{phone}</Text>}
-              {deliveryCompanyName && (
-                <Text style={styles.infoValue}>Livraison: {deliveryCompanyName}</Text>
+            <View style={styles.infoCard}>
+              <Text style={styles.infoLine}>
+                <Text style={styles.infoLineLabel}>Nom : </Text>
+                <Text style={styles.infoLineValue}>{customer}</Text>
+              </Text>
+              {location && (
+                <Text style={styles.infoLine}>
+                  <Text style={styles.infoLineLabel}>Localisation : </Text>
+                  <Text style={styles.infoLineValue}>{location}</Text>
+                </Text>
+              )}
+              {phone && (
+                <Text style={styles.infoLine}>
+                  <Text style={styles.infoLineLabel}>Téléphone : </Text>
+                  <Text style={styles.infoLineValue}>{phone}</Text>
+                </Text>
               )}
             </View>
-            <View style={styles.infoBlockRight}>
-              <Text style={styles.infoLabel}>Date d&apos;émission</Text>
-              <Text style={styles.infoValue}>{createdAt}</Text>
+            <View style={styles.infoCardRight}>
+              <Text style={styles.infoLine}>
+                <Text style={styles.infoLineLabel}>Date : </Text>
+                <Text style={styles.infoLineValue}>{createdAt}</Text>
+              </Text>
+              {deliveryCompanyName && (
+                <Text style={styles.infoLine}>
+                  <Text style={styles.infoLineLabel}>Société de livraison : </Text>
+                  <Text style={styles.infoLineValue}>{deliveryCompanyName}</Text>
+                </Text>
+              )}
             </View>
           </View>
 
@@ -484,7 +507,7 @@ function InvoicePDF({ invoice, lookupUrl = "" }) {
         {/* Footer */}
         <View style={styles.footer} fixed>
           <View style={{ flexDirection: "row" }}>
-            <Text style={styles.footerBrand}>Robesi Delivery</Text>
+            <Text style={styles.footerBrand}>Atelier Robesi</Text>
             <Text style={styles.footerText}>
               {"  ·  Document généré automatiquement"}
             </Text>
@@ -600,7 +623,22 @@ export async function GET(req, { params }) {
       ? `${origin}/fr?invoiceId=${encodeURIComponent(String(resolvedPublicId))}`
       : "";
 
-    const pdfDoc = <InvoicePDF invoice={invoice} lookupUrl={lookupUrl} />;
+    let qrSrc = null;
+    if (lookupUrl) {
+      try {
+        qrSrc = await QRCode.toDataURL(lookupUrl, {
+          width: 160,
+          margin: 1,
+          errorCorrectionLevel: "M",
+        });
+      } catch {
+        qrSrc = null;
+      }
+    }
+
+    const pdfDoc = (
+      <InvoicePDF invoice={invoice} lookupUrl={lookupUrl} qrSrc={qrSrc} />
+    );
     const pdfStream = await pdf(pdfDoc).toBlob();
     const buffer = await pdfStream.arrayBuffer();
 

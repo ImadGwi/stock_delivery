@@ -17,7 +17,10 @@ const INPUT_CLASS =
 const LABEL_CLASS =
   "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground";
 
-export default function InvoiceCreateForm({ onCreated }) {
+export default function InvoiceCreateForm({
+  deliveryCompanies = null,
+  onCreated,
+}) {
   const t = useTranslations("invoices");
 
   const [name, setName] = useState("");
@@ -243,6 +246,7 @@ export default function InvoiceCreateForm({ onCreated }) {
           <DeliveryCompanySelect
             value={deliveryCompanyId}
             onChange={setDeliveryCompanyId}
+            companies={deliveryCompanies}
             disabled={submitting}
           />
         </div>
